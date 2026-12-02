@@ -1,4 +1,4 @@
-# Mohpic's Layouts
+# Morphic's Layouts
 
 The Morphic Library of Pharo is a low level UI framework. This page aims at describing how to layout morphes together.
 
