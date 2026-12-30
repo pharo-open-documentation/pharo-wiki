@@ -1,2 +1,1 @@
-# XML support in Pharo
-To be done, talk about XML parsers, XML model, XPath implementation, etc...
+../../docs/ExternalProjects/Export/XML.md

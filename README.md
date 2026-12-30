@@ -2,119 +2,136 @@
 
 Wiki for the [Pharo](https://pharo.org/features) programming language and development environment.
 
-The goals of the wiki are explained in the [Manifest](MANIFEST.md) and contribution guidelines in the [Contribution guide](CONTRIBUTION.md).
+The website is published at [pharo-open-documentation.github.io/pharo-wiki](https://pharo-open-documentation.github.io/pharo-wiki/).
 
-> Looking for a list of awesome projects? Check-out [awesome-pharo](https://github.com/pharo-open-documentation/awesome-pharo), a curated list of awesome Pharo projects.
+The wiki's pages and images live in the `docs/` folder. Their old paths at the root of this repository are symlinks to it, kept so that existing GitHub links keep working. See [Why the root symlinks exist](#why-the-root-symlinks-exist).
 
-- [Pharo wiki](#pharo-wiki)
-  * [Beginners](#beginners)
-  * [General](#general)
-    + [Infrastructure](#infrastructure)
-    + [Pharo Language](#pharo-language)
-    + [Pharo Tooling](#pharo-tooling)
-  * [Pharo projects](#pharo-projects)
-  * [Pharo and OpenSmalltalk Virtual Machine](#pharo-and-opensmalltalk-virtual-machine)
-  * [External projects](#external-projects)
-    + [Data exchange](#data-exchange)
-    + [Data structures](#data-structures)
-  * [Migration guidelines](#migration-guidelines)
-  * [External resources](#external-resources)
+## Contribution guide
 
-## Beginners
+  * [Suggest new pages](#suggest-new-pages)
+  * [Entries structure](#entries-structure)
+  * [Edit a page](#edit-a-page)
+  * [Add a new page](#add-a-new-page)
+  * [Build the website locally](#build-the-website-locally)
+  * [Why the root symlinks exist](#why-the-root-symlinks-exist)
+  * [Deleting, Moving or Renaming a page](#deleting-moving-or-renaming-a-page)
+    + [If the content is obsolete](#if-the-content-is-obsolete)
+    + [If we want to move a page](#if-we-want-to-move-a-page)
+    + [If we want to split a page](#if-we-want-to-split-a-page)
+    + [If we want to rename a page](#if-we-want-to-rename-a-page)
+  * [Review content](#review-content)
 
-- [Setting up a new project](General/SettingUpANewProject.md) ![Unfinished](https://img.shields.io/badge/Progress-Unfinished-yellow.svg?style=flat)
-- [Things beginners must learn](General/MustKnowForBeginners.md)
-- [Interesting things to know for beginners](General/InterestingsToKnowForBeginners.md)
-- [How to run Pharo from the command line](General/HowToRunPharoFromCommandLine.md) - How to run pharo from the command line.
-- [Glossary](General/Glossary.md) ![Unfinished](https://img.shields.io/badge/Progress-Unfinished-yellow.svg?style=flat)
+## Suggest new pages
 
-## General
+To suggest pages that could fit the wiki, the recommended way is to open an issue containing a summary of the page, the section in which it should be (General, Internal projects of Pharo or External projects of Pharo) and optionaly links to already existing documentation on the projects.
 
-### Infrastructure
+On the language and environment part of the wiki we accept to document a part of the system that is already documented outside the wiki at the condition that we reference in a *See also* section those documentation. The goal is to have a centralized information and to provide alternative ways of explaining.
 
-- [How to deal with baselines](General/Baselines.md) - Configure your project and its dependencies.
-- [Setup your CI through github actions](General/GithubActions.md) - Setup your CI via GitHub actions for your Pharo projects.
-- [Pharo code export formats](General/ExportFormats.md) - Explanations about code formats used to export code to VCS such as git.
-- [How to deploy a pharo application](General/DeployYourPharoApplication.md) - A guide to deploy a Pharo application.
-- [Windows 10 Subsystem For Linux (WSL)](General/Windows10SubsystemForLinux.md) - Getting Pharo to run on Windows 10 Subsystem for Linux.
-- [Using CJK (Chinese, Japanese, and Korean) characters](General/CJKCharacter.md) - Guide to help you configure Pharo to support Chinese, Japanese, and Korean characters.
-- [Using CJK input methods](General/CJKInputMethod.md) - Guide to help you configure Pharo to support CJK input method.
-- [Tweaking big images](General/TweakingBigImages.md) - Tips to make large pharo images more responsive.
-- [Image file format](General/ImageFileFormat.md) - Documentation about binary format of Pharo images.
-- [How to setup a travis build](General/Travis.md) - How to have automated build on travis
+If you wish to add the new entry yourself, see section [Add a new page](#add-a-new-page).
 
-### Pharo Language
+## Entries structure
 
-- [Extension methods](General/Extensions.md) - How to extend existing classes in your packages.
-- [Traits](General/Traits.md) - Structure to build classes via composition.
-- [Some cool snippets in Pharo](General/CoolSnippets.md) - A cook book to answer common needs of a Pharo developer.
-- [Progress bar](General/ProgressBar.md) - Display a progress bar to give feedback to the user.
-- [Morphic Layouts](General/Layout.md) - Documentation about the layout management in the Morphic Library of pharo.
-- [Pragmas](General/Pragmas.md) - A guide on Pragmas, annotations to compiled methods to add additional properties.
-- [Coding conventions](General/CodingConventions.md) - A list of convention to follow when writing Pharo code.
-- [Exceptions](General/Exceptions.md) - How Pharo's exceptions work and explanations on how to use them.
-- [Sorting collections](General/SortingCollections.md) - How to sort collections with Pharo's built-in API.
-- [Sessions management](General/SessionsManagement.md) - Documentation on setting up start-up and shut-down actions in Pharo.
+The entries structure is free but we still have some conventions. 
 
-### Pharo Tooling
+* Documentation on external projects should mostly contains small example, comparaisons between multiple projects, links to official documentations and repositories. We can accept documentation on the external projects in case there is none by the official maintainer.
+* Long entries do not need a table of contents. The website builds one automatically in its right-hand column.
+* References to external/decentralized documentation should be in a *See also* section at the end of the entry.
+* Smalltalk code snippets should use *tabulation* for source code indentation.
+* Smalltalk code snippets should be highlighted using this format:
 
-- [Playground](General/Playground.md) - Documentation on the usage of Pharo's playground.
-- [Profiling](General/Profiling.md) - Measure the time and space your program takes to execute.
-- [Menubar and World menu](General/MenuBar.md) - A guide to configure and customize Pharo's menubar and world menu.
-- [Iceberg on Windows workaround](General/IcebergOnWindows.md) - Troubleshooting for some issues appearing when using Iceberg on Windows.
-- [Inspector](General/Inspector.md) - Documentation on the usage of Pharo's inspector.
-- [Refactoring](General/Refactorings.md) - Documentation on the usage of Pharo refactoring's tool.
-- [Settings](General/Settings.md) - How to use Pharo's settings system to define your own settings.
 
-## Pharo projects
+<pre>```Smalltalk
+ Code
+```</pre>
 
-<!-- - [How to deal with files](PharoProjects/Files.md) ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat) -->
-<!-- - [Objects serialization](PharoProjects/ObjectsSerialization.md) - Lists possibilities to serialize your objects on disk. ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat) -->
-- [Announcer](PharoProjects/Announcer.md) - Implementation of the observer design pattern built-in Pharo.
-- [Basic interactions with OS](PharoProjects/OS.md)
-- [Cursor](PharoProjects/Cursor.md)
-- [Dynamic variables](PharoProjects/DynamicVariables.md)
-- [Numbers](PharoProjects/Numbers.md)
-- [Rich text](PharoProjects/RichText.md)
-- [WebBrowser](PharoProjects/WebBrowser.md) - A project to open a link in the default web browser.<!-- - [Metalinks](PharoProjects/Metalinks.md) ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat) -->
+## Edit a page
 
-## Pharo and OpenSmalltalk Virtual Machine
-- [Pharo VM documentation map](PharoVirtualMachine/pharo-vm-map.md) -
+If you see some typo, wrong informations or missing informations you can report it in the issues or you can also edit the document yourself and create a pull request.
 
-## External projects
-### Data exchange
-- [CSV support](ExternalProjects/Export/CSV.md)
-- [JSON support](ExternalProjects/Export/JSON.md)
-<!--
-- [XML support](ExternalProjects/Export/XML.md) ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat)
-- [HTML support](ExternalProjects/Export/HTML.md) ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat)
-- [Arff support](ExternalProjects/Export/Arff.md) - Arff is a format defined by [Weka](http://www.cs.waikato.ac.nz/ml/weka/) to be used for data importation. ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat)
--->
+Creating a PR is as easy as clicking on the Edit (pen) button, updating the document and propose the changes.
 
-<!--
-### Data structures
-- [DataFrame](ExternalProjects/DataStructures/DataFrame.md) ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat)
--->
+![Gif showing how to edit a page](Resources/EditPage.gif)
 
-## Migration guidelines
+## Add a new page
 
-- [Migrating Streams from Pharo 6.1 to Pharo 7.0](Migration/MigrationToPharo7.md)
+In order to add a page you can just go into the folder of the section where the page should be, inside `docs/`, and use the "Create new file" button.
 
-## External resources
-- [Pharo Community](ExternalResources/Community.md) - Various links of people involved in Pharo community. Helps to discover Pharo ecosystem.
-- [Contributing to Pharo](https://github.com/pharo-project/pharo/wiki/Contribute-a-fix-to-Pharo) - Official tutorial on how to contribute to Pharo using Iceberg.
-- [Generating your own Pharo images (Bootstrapping)](https://github.com/carolahp/pharo/tree/candle) - Tools for generating small Pharo images from source code.
-- [Magritte3 Wiki](https://github.com/seandenigris/Magritte/wiki) - Wiki related to Magritte3.
-- [Sean's wiki about pharo](https://github.com/seandenigris/pharo/wiki) - The wiki of Sean P. DeNigris related to Pharo.
-- [#pharotip hashtag on twitter](https://twitter.com/hashtag/pharotip) - Tweets to help new users to easily get going with Pharo, started by [@astares](https://twitter.com/TorstenAstares).
+![Gif showing how to add a new page](Resources/CreatePage.gif)
 
-![CC](https://mirrors.creativecommons.org/presskit/icons/cc.svg)
-![BY](https://mirrors.creativecommons.org/presskit/icons/by.svg)
+If you need to integrate images in your entry, add them next to the Markdown file with an name following this pattern: `<NameOfThePage>_Image_<Description>.extension`. For example for an image illustrating `Iceberg` in a page called `VCS.md`, the image should be named `VCS_Image_IcebergIllustration.png`.
 
-<!---
-Badges:
-* ![TODO](https://img.shields.io/badge/Progress-TODO-red.svg?style=flat)
-* ![Unfinished](https://img.shields.io/badge/Progress-Unfinished-yellow.svg?style=flat)
-* ![Review](https://img.shields.io/badge/Progress-Review-blue.svg?style=flat)
+Once the page is created you need to add it to the [docs/README.md](docs/README.md) in the right section, and to the `nav` of `mkdocs.yml` so that it appears on the website.
 
--->
+A new page does not need a symlink at the root of the repository. Root symlinks only keep the old GitHub paths of existing pages working, see [Why the root symlinks exist](#why-the-root-symlinks-exist).
+
+> Note: If you have contents to start a page but don't have the time or the knowledge to finish it, it is advised to propose a pull request with the content you have already. Then, one can open issues with the missing sections pointing to the concerned page.
+
+An entry in docs/README.md can also have a one short sentense explaining the purpose of the page.
+
+The pages focus mainly on the latest stable Pharo version. This does not mean we refuse contribution on older or development version of Pharo, but those should be complement of the current stable version.
+
+## Why the root symlinks exist
+
+The pages used to sit at the root of the repository, and their GitHub links (such as `General/Traits.md`) are shared across the web. The website needs the sources in their own folder: MkDocs and Zensical refuse the repository root as the source folder, because the configuration file lives there too. So the sources moved to `docs/`.
+
+The old paths still have to work for wiki content, so each page and image has a symlink to its new place in `docs/`. Each section folder at the root is a real folder that holds one symlink per page and image.
+
+Technical files are not symlinked. This README, the license and the CI configuration stay at the root, and `MANIFEST.md` and `CONTRIBUTION.md` no longer have root paths.
+
+Folder symlinks would be shorter, but GitHub does not follow a symlinked folder in `blob` or `raw` URLs. With `General` as a folder symlink, `github.com/.../blob/master/General/Traits.md` returned 404, while a file symlink works. That is why every file has its own symlink.
+
+Git stores symlinks as links, so history follows the page in `docs/`. The symlinks only serve old paths: a new page needs no root symlink, and a page that is moved or renamed inside `docs/` needs its root symlink updated. The checkout caveat on Windows is explained in [Build the website locally](#build-the-website-locally).
+
+## Build the website locally
+
+The website is built with [Zensical](https://zensical.org/) from the `mkdocs.yml` configuration. The pages and images live in `docs/`. The folders and files at the root of the repository are symlinks to `docs/`, kept so that the old GitHub paths keep working.
+
+To preview your changes:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-docs.txt
+zensical serve
+```
+
+Before opening a pull request, run the same strict build as the CI. It fails on broken links, missing pages and broken anchors:
+
+```bash
+zensical build --strict
+```
+
+New pages do not need a symlink at the root. If you move or rename a page or image inside `docs/`, update its root symlink too, otherwise the old GitHub path breaks.
+
+On Windows, the root symlinks only work when developer mode is enabled and git is configured with `core.symlinks=true`. Otherwise git checks them out as plain text files containing the target path. Editing inside `docs/` is always safe.
+
+## Deleting, Moving or Renaming a page
+
+**/!\\ We never delete a page. /!\\**
+
+This is a rule in this wiki. What is more annoying than a 404 when we look for documentation?
+
+Instead we have different strategies depending on why we want to delete a page.
+
+### If the content is obsolete
+
+If the content is obsolete, we do not delete the page but we add a note (using `> OBSOLETE : bla`) at the beginning explaining why the guide is obsolete. The guide can be removed from docs/README.md. 
+
+### If we want to move a page
+
+If we want to move a page, we can copy it to the new location and let the old page at the original location with an explanation and a link to the new page.
+
+### If we want to split a page
+
+Sometimes a page is too big and would win to be splited. In that case the content can be extracted in multiple pages but the original page should stay and contains an index of the new pages.
+
+### If we want to rename a page
+
+If we want to rename a page, we can copy it with the new name and let the old page at the original location with an explanation and a link to the new page.
+
+## Review content
+
+It is really helpful to get reviews of the wiki's content. This can be achieved in multiple ways:
+- Review a Pull Request. Comments, approvals and changes request on pull request will help the intergation of new contents.
+- Open issues on existing entries.
+- Create a Pull Request to propose enhancements to an existing entry.
