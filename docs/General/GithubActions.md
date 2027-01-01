@@ -1,7 +1,7 @@
 # Setting up your continuous integration via GitHub Actions
 
 Previously, the Pharo community was heavily relying on Travis CI for the continuous integration of projects hosted on GitHub.
-But Travis becoming pay-to-use service, the community created some tooling to manage the CI via GitHub Actions. 
+But since Travis became a pay-to-use service, the community created some tooling to manage the CI via GitHub Actions. 
 
 This guide will get you through the process to set up your own integration.
 
@@ -29,6 +29,7 @@ SmalltalkCISpec {
 ```
 
 This configuration tells smalltalkCI two things:
+
 - The baseline to use to load the project is BaselineOf`MyProject`
 - The sources of the project are in /src
 
@@ -49,11 +50,11 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-image: Pharo64-10
-      - run: smalltalkci -s ${{ matrix.smalltalk }}
+          smalltalk-image: Pharo64-14
+      - run: smalltalkci -s Pharo64-14
         shell: bash
         timeout-minutes: 15
 ```
@@ -66,6 +67,7 @@ For example:
 ![Example of different workflows](GitHubActions_workflows.png)
 
 In this image, we can see a CI that has 3 different workflows:
+
 - CI
 - continuous
 - Release
@@ -95,13 +97,13 @@ With this, the workflow will run in the latest version of Ubuntu.
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-This step adds en environment variable needed by smalltalkCI.
+This adds an environment variable that smalltalkCI uses to upload the coverage of the tests (see [Code Coverage](#code-coverage)).
 
 Last but not least, we have the actions to execute:
 
 ```yml
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 ```
 
 Using the "checkout" action to checkout the project on the CI worker.  
@@ -109,13 +111,13 @@ Using the "checkout" action to checkout the project on the CI worker.
 ```yml
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-image: Pharo64-10
+          smalltalk-image: Pharo64-14
 ```
 
 Using the "setup-SmalltalkCI" action to prepare the setup.
 
 ```yml
-      - run: smalltalkci -s ${{ matrix.smalltalk }}
+      - run: smalltalkci -s Pharo64-14
         shell: bash
         timeout-minutes: 15
 ```
@@ -245,12 +247,13 @@ For more information, check: [SmalltalkCI guide on coverage](https://github.com/
 
 SmalltalkCI offers some hooks to be able to run some Pharo scripts at different moments of the project loading and testing.
 Four hooks are available:
+
 - `preLoading` : Executed before loading the project
 - `postLoading` : Executed after loading the project
 - `preTesting` : Executed before testing the project
 - `postTesting` : Executed after testing the project
 
-Those parameters can take 3 different parameters. 
+Those options accept 3 kinds of values. 
 
 The first one is a single script:
 
@@ -363,10 +366,10 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       matrix:
-        smalltalk: [ Pharo64-9.0, Pharo64-10, Pharo64-11 ]
+        smalltalk: [ Pharo64-12, Pharo64-13, Pharo64-14 ]
     name: ${{ matrix.smalltalk }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
@@ -380,7 +383,7 @@ Here we declared a matrix with multiple versions of Pharo as axes:
 ```yml
     strategy:
       matrix:
-        smalltalk: [ Pharo64-9.0, Pharo64-10, Pharo64-11 ]
+        smalltalk: [ Pharo64-12, Pharo64-13, Pharo64-14 ]
 ```
 
 Each axe will use the name of the Pharo version as name:
@@ -395,7 +398,7 @@ But this could also be another name, such as:
     name: MyProject-${{ matrix.smalltalk }}
 ```
 
-Then the builds would be: `MyProject-Pharo64-9.0`, `MyProject-Pharo64-10` and `MyProject-Pharo64-11`.
+Then the builds would be: `MyProject-Pharo64-12`, `MyProject-Pharo64-13` and `MyProject-Pharo64-14`.
 
 The names will then be used to display the different builds on Github:
 
@@ -407,18 +410,24 @@ The list of possible Pharo versions are:
 | ---------------- | ---------------- |
 | `Pharo64-alpha`  | `Pharo32-alpha`  |
 | `Pharo64-stable` | `Pharo32-stable` |
+| `Pharo64-15`     | `Pharo32-15`     |
+| `Pharo64-14`     | `Pharo32-14`     |
+| `Pharo64-13`     | `Pharo32-13`     |
+| `Pharo64-12`     | `Pharo32-12`     |
 | `Pharo64-11`     | `Pharo32-11`     |
 | `Pharo64-10`     | `Pharo32-10`     |
 | `Pharo64-9.0`    | `Pharo32-9.0`    |
-| `Pharo64-8.0`    | `Pharo32-8.0`    |
-| `Pharo64-7.0`    | `Pharo32-7.0`    |
-| `Pharo64-6.1`    | `Pharo32-6.1`    |
-| `Pharo64-6.0`    | `Pharo32-6.0`    |
+|                  | `Pharo32-8.0`    |
+|                  | `Pharo32-7.0`    |
+|                  | `Pharo32-6.1`    |
+|                  | `Pharo32-6.0`    |
 |                  | `Pharo32-5.0`    |
 |                  | `Pharo32-4.0`    |
 |                  | `Pharo32-3.0`    |
 
-> Note: This list is from February 2023. More versions will be added in the future
+`stable` is currently Pharo 14 and `alpha` is Pharo 15, the version in development.
+
+> Note: This list is from January 2027. The up-to-date list is in the [SmalltalkCI's README file](https://github.com/hpi-swa/smalltalkCI#images).
 
 ## Testing on multiple OS
 
@@ -438,14 +447,14 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [ macos-latest, windows-latest, ubuntu-latest]
-        smalltalk: [ Pharo64-9.0, Pharo64-10]
+        os: [ macos-latest, windows-latest, ubuntu-latest ]
+        smalltalk: [ Pharo64-13, Pharo64-14 ]
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.smalltalk }} on ${{ matrix.os }}
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
@@ -457,7 +466,7 @@ jobs:
 As we can see here:
 
 ```yml
-        os: [ macos-latest, windows-latest, ubuntu-latest]
+        os: [ macos-latest, windows-latest, ubuntu-latest ]
     runs-on: ${{ matrix.os }}
 ```
 
@@ -470,6 +479,11 @@ To distinguish the builds, we use the Pharo version and the OS name to name our 
 ```
 
 ![Screenshot of ci matrix](GithubActions_os.png)
+
+SmalltalkCI excludes some combinations from its own tests, so do not expect them to work:
+
+- Pharo 9 and 10 on `windows-latest`
+- The 32bits versions on `macos-latest`
 
 You can find more information on the available OS here: [https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners](https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners)
 
@@ -487,7 +501,7 @@ on:
     branches:
       - 'master'
       - 'development'
-      - 'feature/**
+      - 'feature/**'
 ```
 
 This will launch your workflow for every commit on `master`, `development` or any branch starting with `feature/`. 
@@ -565,7 +579,7 @@ on:
 ### Target scheduled workflow
 
 In some cases, it might be useful to target the workflow at specific times. 
-For example, it happens that some projects are "meta project". Their goal is to load a bunch of other projects. In that case, it's rare that a commit is made direcly in them.
+For example, it happens that some projects are "meta project". Their goal is to load a bunch of other projects. In that case, it's rare that a commit is made directly in them.
 But we want to run the CI on a regular basis to be sure our project still works. In that case, we can use a cron to schedule the workflow:
 
 ```yml
@@ -592,8 +606,9 @@ The first group loads the core of the project and is the default group of our ba
 A second group loads the full projects with additional features. 
 
 We would now like to have two workflows:
-- A first workflow launched on all branches and PR to test the core in Pharo 9, 10 and 11
-- A second workflow launched on master branch and PR to test the full project in Pharo 11
+
+- A first workflow launched on all branches and PR to test the core in Pharo 12, 13 and 14
+- A second workflow launched on master branch and PR to test the full project in Pharo 14
 
 The first step is to get two smalltalkCI configurations.
 
@@ -638,12 +653,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        smalltalk: [ Pharo64-9.0, Pharo64-10, Pharo64-11 ]
+        smalltalk: [ Pharo64-12, Pharo64-13, Pharo64-14 ]
     name: ${{ matrix.smalltalk }}
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
@@ -667,26 +682,25 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: ${{ matrix.smalltalk }}
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-image: Pharo64-11
-      - run: smalltalkci -s ${{ matrix.smalltalk }} .smalltalkFull.ston
+          smalltalk-image: Pharo64-14
+      - run: smalltalkci -s Pharo64-14 .smalltalkFull.ston
         shell: bash
         timeout-minutes: 15
 ```
 
 Each file uses a different configuration file.
-The first workflow file is named `CI` uses the default file `smalltalk.ston` implicitly.
-The second workflow file is named `CI full` uses `smalltalkFull.ston` explicitly.
+The first workflow, named `CI Core`, uses the default file `.smalltalk.ston` implicitly.
+The second workflow, named `CI Full`, uses `.smalltalkFull.ston` explicitly.
 
 
 ```yml
-      - run: smalltalkci -s ${{ matrix.smalltalk }} .smalltalkFull.ston
+      - run: smalltalkci -s Pharo64-14 .smalltalkFull.ston
         shell: bash
         timeout-minutes: 15
 ```
@@ -707,11 +721,11 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       matrix:
-        smalltalk: [ Pharo64-9.0, Pharo64-10, Pharo64-11 ]
+        smalltalk: [ Pharo64-12, Pharo64-13, Pharo64-14 ]
         config: [ .smalltalk.ston, .smalltalkFull.ston ]
     name: ${{ matrix.smalltalk }} - ${{ matrix.config }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
@@ -726,7 +740,7 @@ Having multiple workflows can have other usages that we explore in the next sect
 
 Until now, we have used Github actions to test our project.  
 But Github Actions has more features.  
-For instance, we are able to realease our projects.  
+For instance, we are able to release our projects.  
 
 In this section, we see how to save the result of the builds of our master branch in a github release.
 
@@ -755,19 +769,20 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       PROJECT_NAME: MyProject-${{ matrix.smalltalk }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       matrix:
-        smalltalk: [ Pharo64-10, Pharo64-11 ]
+        smalltalk: [ Pharo64-13, Pharo64-14 ]
     name: ${{ matrix.smalltalk }}
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-version: ${{ matrix.smalltalk }}
+          smalltalk-image: ${{ matrix.smalltalk }}
       - run: smalltalkci -s ${{ matrix.smalltalk }}
         shell: bash
         timeout-minutes: 15
@@ -778,20 +793,20 @@ jobs:
           mv /home/runner/.smalltalkCI/_builds/* .
           mv TravisCI.image $PROJECT_NAME.image
           mv TravisCI.changes $PROJECT_NAME.changes
-          echo ${${{ matrix.smalltalk }}} | sed -e 's/.*\-//g ; s/\..*//g ; s/$/0/' > pharo.version
+          echo ${{ matrix.smalltalk }} | sed -e 's/.*\-//g ; s/\..*//g ; s/$/0/' > pharo.version
           zip -r $PROJECT_NAME.zip $PROJECT_NAME.image $PROJECT_NAME.changes *.sources pharo.version
           ls
         
       #Save the artefact of the build under "continuous" tag
       - name: Update release
-        uses: johnwbyrd/update-release@v1.0.0
-        with:
-          release: 'continuous'
-          token: ${{ secrets.GITHUB_TOKEN }}
-          files: ${{ env.PROJECT_NAME }}.zip
+        run: |
+          git tag -f continuous
+          git push -f origin continuous
+          gh release create continuous --prerelease --title continuous --notes "Last build of the branch $GITHUB_REF_NAME" || true
+          gh release upload continuous $PROJECT_NAME.zip --clobber
 ```
 
-This workflow starts to like what we have seen until now. It checkout our project, install smalltalkCI and runs it. 
+This workflow starts like what we have seen until now. It checks out our project, installs smalltalkCI and runs it. 
 But it also adds three steps to the process. 
 
 The first step is to give a name to our project. We will use that name to name our build artifact:
@@ -810,21 +825,28 @@ In the second step, we rename the image produced by SmalltalkCI. We generate a v
           mv /home/runner/.smalltalkCI/_builds/* .
           mv TravisCI.image $PROJECT_NAME.image
           mv TravisCI.changes $PROJECT_NAME.changes
-          echo ${${{ matrix.smalltalk }}} | sed -e 's/.*\-//g ; s/\..*//g ; s/$/0/' > pharo.version
+          echo ${{ matrix.smalltalk }} | sed -e 's/.*\-//g ; s/\..*//g ; s/$/0/' > pharo.version
           zip -r $PROJECT_NAME.zip $PROJECT_NAME.image $PROJECT_NAME.changes *.sources pharo.version
           ls
 ```
 
-The last step is to publish the artifact in the continuous tag. For that we are using the action `johnwbyrd/update-release@v1.0.0`.
+The last step is to publish the artifact in the continuous tag. For that we are using `gh`, the command line tool of GitHub, which is installed on the runners. It moves the tag to the last commit, creates the release if it does not exist yet, and replaces the archive in it.
 
 ```yml
       #Save the artefact of the build under "continuous" tag
       - name: Update release
-        uses: johnwbyrd/update-release@v1.0.0
-        with:
-          release: 'continuous'
-          token: ${{ secrets.GITHUB_TOKEN }}
-          files: ${{ env.PROJECT_NAME }}.zip
+        run: |
+          git tag -f continuous
+          git push -f origin continuous
+          gh release create continuous --prerelease --title continuous --notes "Last build of the branch $GITHUB_REF_NAME" || true
+          gh release upload continuous $PROJECT_NAME.zip --clobber
+```
+
+The job needs the right to write in the repository to do that:
+
+```yml
+    permissions:
+      contents: write
 ```
 
 > Note: The name of the continuous release can be changed
@@ -851,18 +873,20 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       PROJECT_NAME: MyProject-${{ matrix.smalltalk }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       matrix:
-        smalltalk: [ Pharo64-10, Pharo64-11 ]
+        smalltalk: [ Pharo64-13, Pharo64-14 ]
     name: ${{ matrix.smalltalk }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-version: ${{ matrix.smalltalk }}
+          smalltalk-image: ${{ matrix.smalltalk }}
       - run: smalltalkci -s ${{ matrix.smalltalk }}
         shell: bash
         timeout-minutes: 15
@@ -873,19 +897,19 @@ jobs:
           mv /home/runner/.smalltalkCI/_builds/* .
           mv TravisCI.image $PROJECT_NAME.image
           mv TravisCI.changes $PROJECT_NAME.changes
-          echo ${${{ matrix.smalltalk }}} | sed -e 's/.*\-//g ; s/\..*//g ; s/$/0/' > pharo.version
+          echo ${{ matrix.smalltalk }} | sed -e 's/.*\-//g ; s/\..*//g ; s/$/0/' > pharo.version
           zip -r $PROJECT_NAME.zip $PROJECT_NAME.image $PROJECT_NAME.changes *.sources pharo.version
           ls
         
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ env.PROJECT_NAME }}.zip
 ```
 
 This file looks a lot like the one we wrote in the previous section.
 
-A few changes are to be noted. The is the name of the workflow to identify it easily in the Actions tab of Github.
+A few changes are to be noted. The first is the name of the workflow to identify it easily in the Actions tab of Github.
 The second is the target to build only on releases.
 
 ```yml
@@ -898,19 +922,19 @@ And the last change is the action used after creating our Pharo archive.
 
 ```yml
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ env.PROJECT_NAME }}.zip
 ```
 
-This action will add the files matching the $files: property to the assets of the release.
+This action will add the files matching the `files:` property to the assets of the release.
 
 ![Screenshot of releases](GithubActions_releases.png)
 
 ## Depending on the resources of your repository with GitBridge
 
 It happens in some projects that we need resources to do some tests. In the past, it was common to save those resources as a string or a byte array directly in a method of the project.
-This makes can have multiple drawbacks like making the management of the project harder, dropping Pharo's performances in code management, no real versioning of those resources…
+This can have multiple drawbacks like making the management of the project harder, dropping Pharo's performances in code management, no real versioning of those resources…
 
 Now that we can store our projects on git, an alternative is possible: Save your resources in your git repository and use file references in Pharo to access them.
 
@@ -928,9 +952,7 @@ This project can be added as a dependency of your project with this spec:
 In order to create a GitBridge to your project, you first need to subclass `GitBridge` and to store your bridge in a package of your project.
 
 ```Smalltalk
-GitBridge subclass: #MyProjectBridge
-	slots: {  }
-	classVariables: {  }
+GitBridge << #MyProjectBridge
 	package: 'MyProject'
 ```
 
@@ -972,7 +994,7 @@ And the second is to add a parameter to the checkout action of your workflow fil
 
 ```yml
   steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
       with:
         fetch-depth: '0'
 ```
@@ -986,14 +1008,14 @@ For more information, you can look at the [documentation of GitBridge](https://g
 
 > Note: In order to do this, you will need to have a continuous release and/or a release workflow setup as we explained earlier in this documentation.
 
-Pharo launcher comes with a default set of sources to fetch Pharo images. It also allows one to add its own sources, and we will show here how to add your project as one of your own source.
+Pharo launcher comes with a default set of sources to fetch Pharo images. It also allows one to add its own sources, and we will show here how to add your project as one of your own sources.
 
 It is doable thanks to the `mysources.list` of pharo-launcher file located in the `PhLUserTemplateSources sourcesFile` folder. If present, this file defines additional template sources beyond the official list of templates. At this time, there is no UI to add them.
 
 To find the right folder:
 
 * Open the Pharo Launcher
-* Open a Playground (Ctrl + O, Ctrl + W)
+* Open a Playground
 * Execute `PhLUserTemplateSources sourcesFile`
 
 You can now edit `mysources.list` in this folder to add the images of your project you wish to have in your Pharo launcher.
@@ -1008,13 +1030,13 @@ Here is how to add images from your continuous release:
 		#templates : [
 			PhLTemplateSource {
 				#type : #URL,
-				#name : 'MyProject Pharo 10 - master',
-				#url : 'https://github.com/MY_USERNAME/MY_PROJET_NAME/releases/download/continuous/MyProject-Pharo64-10.zip'
+				#name : 'MyProject Pharo 13 - master',
+				#url : 'https://github.com/MY_USERNAME/MY_PROJECT_NAME/releases/download/continuous/MyProject-Pharo64-13.zip'
 			},
 			PhLTemplateSource {
 				#type : #URL,
-				#name : 'MyProject 11 - master',
-				#url : 'https://github.com/MY_USERNAME/MY_PROJET_NAME/releases/download/continuous/MyProject-Pharo64-11.zip'
+				#name : 'MyProject Pharo 14 - master',
+				#url : 'https://github.com/MY_USERNAME/MY_PROJECT_NAME/releases/download/continuous/MyProject-Pharo64-14.zip'
 			}
 		]
 	}
@@ -1031,13 +1053,13 @@ And here is how to add images from a specific release, lets say `v1.4.3`:
 		#templates : [
 			PhLTemplateSource {
 				#type : #URL,
-				#name : 'MyProject Pharo 10 - v1.4.3',
-				#url : 'https://github.com/MY_USERNAME/MY_PROJET_NAME/releases/download/v1.4.3/MyProject-Pharo64-10.zip'
+				#name : 'MyProject Pharo 13 - v1.4.3',
+				#url : 'https://github.com/MY_USERNAME/MY_PROJECT_NAME/releases/download/v1.4.3/MyProject-Pharo64-13.zip'
 			},
 			PhLTemplateSource {
 				#type : #URL,
-				#name : 'MyProject Pharo 11 - v1.4.3',
-				#url : 'https://github.com/MY_USERNAME/MY_PROJET_NAME/releases/download/v1.4.3/MyProject-Pharo64-11.zip'
+				#name : 'MyProject Pharo 14 - v1.4.3',
+				#url : 'https://github.com/MY_USERNAME/MY_PROJECT_NAME/releases/download/v1.4.3/MyProject-Pharo64-14.zip'
 			}
 		]
 	}
@@ -1049,6 +1071,7 @@ You can then adapt those sources to what you need. Once it is done, you can clic
 ## External ressources
 
 Here are some resources on GitHub actions and Pharo:
+
 - [https://badetitou.fr/blog/2020-11-30-Testing_pharo_with_github_actions](https://badetitou.fr/blog/2020-11-30-Testing_pharo_with_github_actions/)
 - [https://badetitou.fr/blog/2022-10-28-test-your-moose-code-using-ci](https://badetitou.fr/blog/2022-10-28-test-your-moose-code-using-ci)
 - [https://modularmoose.org/blog/2021-07-19-automatic-metamodel-documentation-generation/](https://modularmoose.org/blog/2021-07-19-automatic-metamodel-documentation-generation/)
