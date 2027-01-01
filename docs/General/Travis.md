@@ -1,13 +1,12 @@
 # Setting up Travis Continuous Integration
 
-> IMPORTANT NOTE: Since Travis is becoming a pay to use service, it is possible that this documentation will not be updated anymore.
-> [A page on how to use Github Actions](GithubActions.md) in order to have a continuous integration is already available on this wiki.
+> OBSOLETE: Travis became a pay-to-use service, and the Pharo community now uses GitHub Actions instead. To set up the continuous integration of your project, follow [the page on GitHub Actions](GithubActions.md). This page is only kept for the projects which still use Travis.
 
 Your repository should have two extra hidden files: `.travis.yml` and `.smalltalk.ston`.
 In addition, you may want to have a `.coveralls` configuration to support automatic coverage computation.
 
 # `.travis.yml`
-Here is a basic `.travis.yml` that configure travis to create a matrix to run your projects tests on both linux and osx plateforms and for both Pharo 8.0 and Pharo 7.0 64 bits.
+Here is a basic `.travis.yml` that configures Travis to create a matrix to run the tests of your project on both Linux and macOS and for both Pharo 14 and Pharo 13 64 bits.
 
 ```yaml
 language: smalltalk
@@ -18,8 +17,8 @@ os:
   - osx
 
 smalltalk:
-  - Pharo64-8.0
-  - Pharo64-7.0
+  - Pharo64-14
+  - Pharo64-13
 ```
 
 # `.smalltalk.ston`
@@ -43,10 +42,9 @@ SmalltalkCISpec {
 ```
 
 # `.coveralls.yml`
-If one have a coveralls account, one can add a `.coveralls.yml` file with the coveralls token of their project.
-
+If you have a Coveralls account, you can add a `.coveralls.yml` file with the Coveralls token of your project.
 
 ```yaml
 service_name: travis-pro
-repo_token: twxvbgLWXzoj3syZg3eaYfBZxCKEbensg
+repo_token: YOUR_COVERALLS_TOKEN
 ```
