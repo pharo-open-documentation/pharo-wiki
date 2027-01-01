@@ -1,6 +1,6 @@
 # Image file format
 Pharo image is a binary file containing a snapshot of the runtime.
-However, there is only a little documentation about its structure (how information is encoded as bytes).
+However, there is only little documentation about its structure (how information is encoded as bytes).
 This page is an early work to document the binary format of Pharo images.
 
 
@@ -8,20 +8,20 @@ This page is an early work to document the binary format of Pharo images.
 Each image has a format. The format can be retrieved by reading the 4 first bytes of an image file.
 These bytes encode an integer from least significant to most significant byte (little-endian).
 
-On MacOS, you can use `od` shell command to show these 4 bytes:
+On macOS and Linux, you can use the `od` shell command to show these 4 bytes:
 
 ```bash
 od -t x1 -N 4 Pharo.image
 ```
 
-You will get an output as follow:
+You will get an output as follows:
 
 ```
 0000000    b5  09  01  00                                                
 0000004
 ```
 
-Which correspond to `68021` in decimal.
+Which corresponds to `68021` in decimal.
 
 ## Image format accross Pharo versions
 
@@ -31,3 +31,5 @@ Which correspond to `68021` in decimal.
 | 1.3 < version <= 5.0-preSpur | 6505              | 69  19  00  00            |
 | version (32bits) >= 5.0      | 6521              | 79  19  00  00            |
 | version (64bits) >= 5.0      | 68021             | b5  09  01  00            |
+
+All the 64 bits images up to Pharo 15 use this last format, so the first bytes cannot tell a Pharo 9 image from a Pharo 15 one. The file `pharo.version` next to the image of a distribution holds the version.
