@@ -33,23 +33,23 @@ Roassal, Telescope and Telescope-Bloc are left out of the picture to keep it rea
 
 | Project | Stack | In the Pharo image | Pharo versions | Depends on |
 | --- | --- | --- | --- | --- |
-| Album | Bloc | No, loadable in Pharo 14 | Not in Pharo 15 | Bloc, Alexandrie (optional) |
+| Album | Bloc | No, loadable in Pharo 14 | Not in Pharo 9 to 15 | Bloc, Alexandrie (optional) |
 | Alexandrie | Bloc | No (outside Pharo) | Not in Pharo | Cairo, FreeType and HarfBuzz, provided by the Pharo VM |
-| Athens | Morphic | Yes | In Pharo 15 | Cairo (through Athens-Cairo) |
-| Balloon | Morphic | Yes, package `FormCanvas-Core`, tag `FormCanvas-Core-BalloonEngine` (Pharo 15) | Pharo core | Morphic canvas, parts to confirm |
-| Bloc | Bloc | No, loadable in Pharo 14 | Not in Pharo 15 | Nothing outside Bloc |
-| Cairo | Morphic | Bindings in Athens-Cairo | In Pharo 15 | Cairo C library |
+| Athens | Morphic | Yes | In Pharo 9 to 15 | Cairo (through Athens-Cairo) |
+| Balloon | Morphic | Yes, package `FormCanvas-Core`, tag `FormCanvas-Core-BalloonEngine` | In Pharo 9 to 15 | Morphic canvas, parts to confirm |
+| Bloc | Bloc | No, loadable in Pharo 14 | Not in Pharo 9 to 15 | Nothing outside Bloc |
+| Cairo | Morphic | Bindings in Athens-Cairo | In Pharo 9 to 15 | Cairo C library |
 | Morphic | Morphic | Yes | All versions | Pharo core |
-| OSWindow | Shared | Yes | In Pharo 15 | SDL2 |
-| Roassal | Morphic | Yes | In Pharo 15, Pharo 14 release | RoassalLayouts |
-| Rubric | Morphic | Yes | In Pharo 15 | Morphic |
-| SDL2 | Shared | Yes (OSWindow-SDL2) | In Pharo 15 | SDL2 library |
+| OSWindow | Shared | Yes | In Pharo 9 to 15 | SDL2 |
+| Roassal | Morphic | Yes | In Pharo 9 to 15 (packages named `Roassal3` in Pharo 9 to 11) | RoassalLayouts |
+| Rubric | Morphic | Yes | In Pharo 9 to 15 (in `Morphic-Widgets` since Pharo 15) | Morphic |
+| SDL2 | Shared | Yes (OSWindow-SDL2) | In Pharo 9 to 15 | SDL2 library |
 | SDL3 | Bloc | No | Loaded manually, see [SDL](#sdl) | SDL3 library |
-| Spec | Morphic and Bloc | Yes | In Pharo 15, Pharo 14 release | Morphic backend by default, Toplo through Spec-Toplo |
-| Spec-Toplo | Bloc | No, loadable in Pharo 14 | Not in Pharo 15 | Toplo, Roassal (Roassal-Bloc) |
-| Telescope | Shared (engine) | No | Not in Pharo 15 | Stylesheet, MaterialColors, DeepTraverser, PharoBackwardCompatibility |
-| Telescope-Bloc | Bloc | No | Not in Pharo 15 | Telescope, Bloc, and Spec for the demo browser only |
-| Toplo | Bloc | No, loadable in Pharo 14 | Not in Pharo 15 | Bloc, Album |
+| Spec | Morphic and Bloc | Yes | In Pharo 9 to 15 (Pharo 9 also has the old Spec 1) | Morphic backend by default, Toplo through Spec-Toplo |
+| Spec-Toplo | Bloc | No, loadable in Pharo 14 | Not in Pharo 9 to 15 | Toplo, Roassal (Roassal-Bloc) |
+| Telescope | Shared (engine) | No | Not in Pharo 9 to 15 | Stylesheet, MaterialColors, DeepTraverser, PharoBackwardCompatibility |
+| Telescope-Bloc | Bloc | No | Not in Pharo 9 to 15 | Telescope, Bloc, and Spec for the demo browser only |
+| Toplo | Bloc | No, loadable in Pharo 14 | Not in Pharo 9 to 15 | Bloc, Album |
 
 ## Morphic stack
 
@@ -62,10 +62,10 @@ Athens is a 2D vector graphics API.
 You describe a drawing with paths (lines and curves), paints (colors, gradients, images) and transforms, and send it to a canvas.
 Athens does not rasterize anything itself: a backend does, the Cairo backend in `Athens-Cairo` or, in the past, a Balloon backend.
 This separation lets the same drawing code run on different renderers.
-The image contains `Athens-Core`, `Athens-Cairo` (the Cairo backend), `Athens-Morphic` (integration with Morphic), `Athens-Text`, `Athens-SVG-PathConverter` and `Athens-Examples`.
+The image contains `Athens-Core`, `Athens-Cairo` (the Cairo backend), `Athens-Morphic` (integration with Morphic), `Athens-Text`, `Athens-SVG-PathConverter` (since Pharo 12) and `Athens-Examples`.
+The Balloon backend has its own package, `Athens-Balloon`, in Pharo 9 to 13. Its classes are in `Athens-Morphic` since Pharo 14.
 
-- In the image: yes, in Pharo 15. The Pharo 14 release announcement does not mention Athens. The June 2026 timeline announcement presented [Alexandrie](https://github.com/pharo-graphics/Alexandrie) as a future replacement for it.
-- Load when not in the image: not needed in Pharo 15.
+- In the image: yes, in Pharo 9 to 15. The June 2026 timeline announcement presented [Alexandrie](https://github.com/pharo-graphics/Alexandrie) as a future replacement for it.
 - Depends on: Cairo, through `Athens-Cairo`.
 
 ### Balloon
@@ -97,7 +97,7 @@ Nothing has to be loaded.
 
 OSWindow is the window abstraction: it opens an operating-system window, gives it a surface to draw in, and delivers mouse and keyboard events to Pharo, whatever the platform.
 The window itself is created through SDL (see below).
-Pharo 15 contains `OSWindow-Core`, `OSWindow-SDL2` and its examples and tests.
+Pharo 9 to 15 contain `OSWindow-Core`, `OSWindow-SDL2` and its examples and tests.
 It is shared by the Morphic and the Bloc stacks.
 
 ### Roassal
@@ -105,7 +105,7 @@ It is shared by the Morphic and the Bloc stacks.
 Roassal is a visualization engine.
 You build a figure from shapes (boxes, circles, lines, labels), place them with layouts (grid, tree, force-based), and make them interactive (tooltips, drag, zoom).
 It is used for charts, graphs and diagrams, for example in the Moose platform.
-Its main packages (`Roassal-*`) are in Pharo 15 and it is named as a separate project in the Pharo 14 release announcement.
+Its main packages are in the image, with the prefix `Roassal-` since Pharo 12 and `Roassal3-` in Pharo 9 to 11.
 It is developed in [pharo-graphics/Roassal](https://github.com/pharo-graphics/Roassal).
 
 - Load when not in the image: `Metacello new baseline: 'Roassal'; repository: 'github://pharo-graphics/Roassal:master/src'; load`.
@@ -115,14 +115,14 @@ It is developed in [pharo-graphics/Roassal](https://github.com/pharo-graphics/Ro
 
 Rubric is the text editor component of the Morphic tools: the code panes of the browser, the playground and similar.
 It handles text editing (selection, cursor, undo) and code styling such as syntax highlighting (`Rubric-Styling`).
-It is in Pharo 15, and depends on Morphic.
+It is in the image of every version and depends on Morphic. Its main classes, such as `RubTextEditor`, are in the package `Rubric` until Pharo 14 and in `Morphic-Widgets` since Pharo 15.
 
 ### SDL
 
 SDL (Simple DirectMedia Layer) is a C library that hides the differences between operating systems for windows, input events, sound and simple graphics.
 OSWindow uses it to open windows and receive events.
 
-- **SDL2**: in the image, through `OSWindow-SDL2` in Pharo 15. The Pharo 14 release announcement mentions "SDL updates" in its virtual machine section.
+- **SDL2**: in the image, through `OSWindow-SDL2`, in Pharo 9 to 15. The Pharo 14 release announcement mentions "SDL updates" in its virtual machine section.
 - **SDL3**: bindings are in [PharoSDL3](https://github.com/pharo-graphics/PharoSDL3) (release v0.3.0 is referenced by the Bloc/Toplo release announcement). The SDL3 host for Bloc, `BlocHost-OSWindow-SDL3`, is not loaded by the Bloc baseline: it has to be loaded manually after PharoSDL3, as explained in the release announcement. Experiments are in [pharo-sdl-experiments](https://github.com/pharo-graphics/pharo-sdl-experiments).
 
 ### Spec
@@ -130,7 +130,7 @@ OSWindow uses it to open windows and receive events.
 Spec is a framework to describe user interfaces.
 You compose presenters (a text field, a list, a button, a window), connect them with blocks, and open them in an application (`SpApplication`).
 The presenters draw nothing: a backend (adapter) turns them into the widgets of a toolkit, so the same interface can later be opened with another toolkit.
-It is in Pharo 15.
+It is in the image of every version.
 Its Morphic backend, Spec-Morphic, is the default, and it is part of the Pharo image.
 Its Toplo backend is [Spec-Toplo](#spec-toplo), which belongs to the Bloc stack.
 Spec is developed in [pharo-spec/Spec](https://github.com/pharo-spec/Spec).
@@ -142,7 +142,7 @@ Instead of morphs, every visible thing is an element (`BlElement`) in a tree.
 An element has a geometry (a rectangle, a circle...), a background and a border, event handlers and layout constraints.
 Bloc lays out the tree, dispatches mouse and keyboard events, animates elements and draws the result.
 Album, Toplo and Spec-Toplo are built on top of it.
-None of these projects is in Pharo 15, so they are loaded with Metacello.
+None of these projects is in the image of Pharo 9 to 15, so they are loaded with Metacello.
 
 Release announcement (July 2026): Alexandrie v2.9.0, Bloc v2.9.0, Album v0.10.0, Toplo v0.10.0 and Spec-Toplo v0.10.0.
 The baselines in the repositories also refer to Bloc v3.0.0, Album v0.11.0 and Spec-Toplo v0.11.0, which were built against Pharo 14.
@@ -251,11 +251,10 @@ It is in development.
 
 | Pharo version | What is in the image | How to get the rest |
 | --- | --- | --- |
-| Pharo 15 (checked) | Morphic, Athens, Rubric, Spec, Roassal, OSWindow and SDL2 | Metacello for Bloc, Album, Toplo, Spec-Toplo, Alexandrie |
-| Pharo 14 (release announcement) | Morphic and SDL updates, Spec and Roassal named as separate projects included in each release | Bloc stack with Metacello, and SDL3 as described above |
-| Earlier versions | Not checked | Check the release notes of the version |
+| Pharo 12 to 15 | Morphic, Athens, Rubric, Spec, Roassal, OSWindow and SDL2 | The menu *Library > Load Toplo and Bloc*, or Metacello for a given version of Bloc, Album, Toplo, Spec-Toplo and Alexandrie |
+| Pharo 9 to 11 | Morphic, Athens, Rubric, Spec, Roassal (Roassal3), OSWindow and SDL2 | Not checked. The recent versions of the Bloc projects are built against Pharo 14 |
 
-Bloc, Toplo, Album and Spec-Toplo can be loaded in Pharo 14, but they are not included in the image by default. They are not named in the Pharo 14 release announcement.
+Bloc, Toplo, Album and Spec-Toplo can be loaded in Pharo 14, but they are not included in the image by default.
 
 ## Dependencies at a glance
 
