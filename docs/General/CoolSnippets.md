@@ -9,7 +9,7 @@ This file contains snippets of code that can be useful sometimes.
 | outputFileName url |
 outputFileName := './pharoLogo.png'.
 outputFileName asFileReference ensureDelete.
-url := 'http://files.pharo.org/media/logo/logo-flat.png' asZnUrl.
+url := 'https://files.pharo.org/media/logo/logo-flat.png' asZnUrl.
 [ :bar | 
 	bar title: 'Download: ' , url asString , ' to ' , outputFileName.
 	[ ZnClient new
@@ -25,23 +25,25 @@ url := 'http://files.pharo.org/media/logo/logo-flat.png' asZnUrl.
 ## Bench and profile a project from the tests
 
 ```Smalltalk
-packageSelectionBlock := [ :e | e name beginsWith: 'Spec' ].
 testSuite := TestSuite new.
-	
-((RPackageOrganizer default packages select: packageSelectionBlock) flatCollect: #classes) select: [ :e | e inheritsFrom: TestCase ] thenDo: [ :e | e addToSuiteFromSelectors: testSuite ].
+Smalltalk packages
+	select: [ :package | package name beginsWith: 'Spec' ]
+	thenDo: [ :package |
+		package classes
+			select: [ :class | (class inheritsFrom: TestCase) and: [ class isAbstract not ] ]
+			thenDo: [ :class | class addToSuiteFromSelectors: testSuite ] ].
 
-"Bench the test suite"	
+"Bench the test suite"
 [ testSuite run ] bench.
 
 "Profile the test suite"
 TimeProfiler spyOn: [ testSuite run ]
-
 ```
 
 ## Automatic transformation of Pharo's methods source code
 During software maintenance, being able to transform source code automatically can be handy. It can be done easily in Pharo using the built-in code rewriting engine.
 
-For example, let's say that we want to replace the occurences of `#symbolToReplace` symbol with occurences of `#replacedSymbol` in the following method:
+For example, let's say that we want to replace the occurrences of the `#symbolToReplace` symbol with occurrences of `#replacedSymbol` in the following method:
 
 ```Smalltalk
 ExampleCodeTransformation>>#methodToTransform
@@ -56,36 +58,27 @@ It can be done easily using the following code snippet:
 ```Smalltalk
 compiledMethod := ExampleCodeTransformation >> #methodToTransform.
 
-ast := compiledMethod parseTree.
+"We replace each occurrence of the first expression by the second one."
+rewriter := OCParseTreeRewriter new
+	replace: '#symbolToReplace' with: '#replacedSymbol';
+	yourself.
 
-"Here we select only nodes holding the target symbol and we replace it with a node representing `#replacedSymbol`."
-ast allChildren
-	select: [ :n | n class = RBLiteralValueNode and: [ n value = #symbolToReplace ] ]
-	thenDo: [ :node |
-		rewriter := RBParseTreeRewriter new
-			replaceTree: node
-			withTree: (RBLiteralValueNode value: #replacedSymbol);
-			yourself.
-		(rewriter executeTree: ast)
-			ifTrue: [ node replaceWith: rewriter tree ] ].
-		
-"Serialize the new AST as Pharo source code."
-rewrittenSourceCode := (BIConfigurableFormatter format: ast).
-
-"Recompile the method with transformed source code."
-ExampleCodeTransformation compile: rewrittenSourceCode
+"#executeTree: answers true if something was replaced. In this case we recompile the method with the transformed source code."
+(rewriter executeTree: compiledMethod parseTree) ifTrue: [ ExampleCodeTransformation compile: rewriter tree formattedCode ]
 ```
+
+> This is the code for Pharo 13 and later. In Pharo 9 to 12, replace `OCParseTreeRewriter` by `RBParseTreeRewriter`.
 
 ## Browse all available icons
-The following code snippet opens an inspector in which the 'Icons' tab allows to browse all icons available in the image.
+The following code snippet opens an inspector in which the 'Icons' tab lets you browse all the icons available in the image.
 
-```
+```Smalltalk
 Smalltalk ui icons inspect
 ```
 
-To get a specific icon, use `#iconNamed:` method as follow:
+To get a specific icon, use the `#iconNamed:` method as follows:
 
-```
+```Smalltalk
 Smalltalk ui icons iconNamed: #arrowUp
 ```
 
@@ -103,17 +96,16 @@ to := 'Without'.
 
 class methods
 	select: [ :method | method selector includesSubstring: from ]
-	thenDo: [ :method | 
-		| permutationMap |
-		"We want to keep the arguments in the same order"
-		permutationMap := method numArgs = 0 ifTrue: [ #() ] ifFalse: [ (1 to: method numArgs) asArray ].
-		
-		(RBRenameMethodRefactoring
+	thenDo: [ :method |
+		"The permutation keeps the arguments in the same order"
+		(ReRenameMethodRefactoring
 			renameMethod: method selector
 			in: class
 			to: (method selector copyReplaceAll: from with: to)
-			permutation: permutationMap) execute ]
+			permutation: (1 to: method numArgs) asArray) execute ]
 ```
+
+> This is the code for Pharo 12 and later. In Pharo 9 to 11, replace `ReRenameMethodRefactoring` by `RBRenameMethodRefactoring`.
 
 > Be careful, this will also rename the senders of those methods and if you have two methods with the same name in the image, it might badly rename some of them. Use this only on methods with unique names.
 
@@ -122,41 +114,43 @@ The selector of a method is kind of the equivalent of the signature of a method 
 However, since Pharo is dynamically typed, this selector is only the name of the method, without the parameters.
 For example, the selector of the method below is `#name:`
 
-```
+```Smalltalk
 Example>>name: aString
 	name := aString
 ```
 
-For a given `CompiledMethod` in the system, its selector is accessible via `#selector` message.
+For a given `CompiledMethod` in the system, its selector is accessible via the `#selector` message.
 
-```
-(Object>>#yourself) selector. "#yourself"
+```Smalltalk
+(Object >> #yourself) selector. "#yourself"
 ```
 
 ### Senders
-To get all the senders of a selector accross the image, simply call `#senders` on the selector:
+To get all the senders of a selector across the image, simply call `#senders` on the selector:
 
-```
+```Smalltalk
 #yourself senders
 ```
 
 ### Implementors
 To get all `CompiledMethod`s implementing a method having a selector, simply call `#implementors` on the selector:
 
-```
+```Smalltalk
 #yourself implementors
 ```
 
 ## Find dependencies on a package
 
-In Pharo it is easy to find the dependencies of one package through the `Dependency Analyzer`, but there is no tool to browse the dependencies *on* a single package. 
+In Pharo it is easy to find the dependencies of one package with the `Dependency Analyser` of the `Sources` menu.
 
-It is possible to do it programatically via this snippet:
+To find the dependencies *on* a single package, among all the packages of the image, you can use this snippet:
 
 ```Smalltalk
-report := DADependencyChecker new computeImageDependencies. "This might take some time but it will run in background"
-report knownDependantsOf: 'Epicea' "Replace Epicia by the name of your package."
+report := StDependencyChecker new computeImageDependencies. "This takes some seconds and blocks the image."
+report knownDependantsOf: 'Epicea' "Replace Epicea by the name of your package."
 ```
+
+> This is the code for Pharo 13 and later. In Pharo 9 to 12, replace `StDependencyChecker` by `DADependencyChecker`.
 
 ## Embed an image (picture) into Pharo
 If you want to add an image into Pharo, you will need to import it
@@ -167,11 +161,7 @@ and you may store it into the image for further reuse. This is achieved by encod
 ```Smalltalk
 (Base64MimeConverter mimeEncode: 'test.png' asFileReference binaryReadStream) contents
 ```
-Let's say we store the image base64 String in `Foo>>#image`. To materialize a Form from this image, you can do:
-```Smalltalk
-Form fromBinaryStream: Foo image base64Decoded asByteArray readStream
-```
-Here is a shortcut available since Pharo 8.0:
+Let's say we store the image base64 String in `Foo class>>#image`. To materialize a Form from this image, you can do:
 ```Smalltalk
 Form fromBase64String: Foo image
 ```
