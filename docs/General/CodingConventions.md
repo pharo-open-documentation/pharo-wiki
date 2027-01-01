@@ -28,6 +28,7 @@ Test method names in Pharo need to be prefixed with `test`. This is the way the 
 In case of a unit test on a method of the tested class, the name should be prefixed by `test` followed by the name of the method to test.
 
 For example:
+
 - The unit test for `#click` will be named `#testClick`
 - The unit test for `#clickElement:` will be named `#testClickElement`
 - The unit test for `#clickElement:withShiftPressed:` will be named `#testClickElementWithShiftPressed`
