@@ -5,25 +5,27 @@ A common requirement in software engineering is to sort collections. This page p
 
 ## Sorting API
 
-Pharo's Collections come with an API to sort them. In this section, we will present some of it and explain their difference.
+Pharo's Collections come with an API to sort them. In this section, we will present some of it and explain their differences.
 
 The default sorting implemented on Pharo's collection is a merge sort. Merge sort worst-case complexity is `O(N log N)`. This sorting algorithm usually does only half as many comparisons as heapsort or quicksort.
 
 ### Sort a collection 
 
-The two main methods to sort a collection are `#sort:` and `#sorted:`. Those two methods are taking a block or a sort function as parameter (those are explained later in this page) and return a collection sorted based on the parameter.
-The difference between the two methods is that `#sort:` sort the receiver when the `#sorted:` method sorts a copy of the receiver.
+The two main methods to sort a collection are `#sort:` and `#sorted:`. Those two methods take a block or a sort function as parameter (those are explained later in this page) and return a collection sorted based on the parameter.
+The difference between the two methods is that `#sort:` sorts the receiver while `#sorted:` sorts a copy of the receiver.
 
 ```Smalltalk
-#(1 2 4 7 3 6 4) sort: #yourself ascending. "#(1 2 3 4 4 6 7) <= This result is the receiver"
+{ 1 . 2 . 4 . 7 . 3 . 6 . 4 } sort: #yourself ascending. "#(1 2 3 4 4 6 7) <= This result is the receiver"
 #(1 2 4 7 3 6 4) sorted: #yourself ascending. "#(1 2 3 4 4 6 7) <= This result is a copy of the receiver"
 ```
+
+> Literal arrays such as `#(1 2 4)` are read-only, so `#sort:` raises a `ModificationForbidden` error on them. Use `#sorted:` in this case.
 
 Those two methods also have an equivalent without argument, `#sort` and `#sorted` that sort the collection using the `#<=` comparison operator.
 
 The API described here will sort a collection at one point but new elements added to the collection will not be sorted. If you wish to keep a collection sorted, you should use `SortedCollection` as explained in the next section.
 
-> Warning: If not absolutely needed, one should not use `SortedCollection` because it might impact performances of your software when adding and removing items to the collection.
+> Warning: If not absolutely needed, one should not use `SortedCollection` because it might impact the performance of your software when adding and removing items to the collection.
 
 ### Keep a collection sorted
 
@@ -46,12 +48,10 @@ You can also instantiate yourself the sorted collection:
 ```
 
 ```Smalltalk
-(SortedCollection sortBlock: [ :a :b | a < b ])
+(SortedCollection sortBlock: [ :first :second | first < second ])
 	addAll: #(1 2 4 7 3 6 4);
 	yourself "a SortedCollection(1 2 3 4 4 6 7)"
 ```
-
-> Note: #sortUsing: was introduced in Pharo 8. In previous versions it is possible to use #sortBlock: for both sort block and sort functions.
 
 ## Sort functions
 
@@ -65,45 +65,38 @@ You can create a sort function using a property and a direction:
 ```
 
 ```Smalltalk
-#(#(1 2) #(2 3) #(0 0)) sorted: [:sequence | sequence inject: 0 into: [:sum :each | sum + each] ] descending. "#(#(2 3) #(1 2) #(0 0))"
+#(#(1 2) #(2 3) #(0 0)) sorted: [ :sequence | sequence inject: 0 into: [ :sum :each | sum + each ] ] descending. "#(#(2 3) #(1 2) #(0 0))"
 ```
 
-You can use 2 arguments blocks, for cases where the function isn't expressible with objects that respond to `<` and `=`. The only catch is that such a function should return true or false, but a collation order instead, values of -1 (for before), 0 (the same) or 1 (to follow). For example:
+You can use blocks with 2 arguments for cases where the function isn't expressible with objects that respond to `<` and `=`. The only catch is that such a function should not return true or false, but a collation order instead, with values of -1 (for before), 0 (the same) or 1 (to follow). For example:
 
 ```Smalltalk
 | oddBlock |
-oddBlock := [ :a :b | a odd = b odd ifTrue: [ 0 ] ifFalse: [ a odd ifTrue: [ -1 ] ifFalse: [ 1 ] ] ].
+oddBlock := [ :first :second | first odd = second odd ifTrue: [ 0 ] ifFalse: [ first odd ifTrue: [ -1 ] ifFalse: [ 1 ] ] ].
 #(1 5 1 3 2 7 9 4 6) asSortedCollection: oddBlock descending	"a SortedCollection(6 2 4 3 1 7 9 5 1)"
 ```
 
-Since Pharo 8, it is also possible to express the previous sort function using a property returning a boolean:
+It is also possible to express the previous sort function using a property returning a boolean:
 
 ```Smalltalk
 #(1 5 1 3 2 7 9 4 6) asSortedCollection: #odd ascending	"a SortedCollection(6 2 4 3 1 7 9 5 1)"
 ```
 
-In this case, the elements answering `false` will be placed before the elements answering true in the ascending order. This is explained by the fact that the function will sort the booleans according to their bit value (0 or 1).
+In this case, the elements answering `false` will be placed before the elements answering `true` in the ascending order. This is explained by the fact that the function will sort the booleans according to their bit value (0 or 1).
 
-> If you wish to use this feature in a version earlier than Pharo 8, you can add this method as an [extension](Extensions.md) of the Boolean class:
-
-```Smalltalk
-threeWayCompareTo: anotherObject
-	^ self asBit threeWayCompareTo: anotherObject asBit
-```
-
-Using #undefinedFirst and #undefinedLast it is possible to deal with nil values, moving them first or last. For Example:
+Using `#undefinedFirst` and `#undefinedLast` it is possible to deal with nil values, moving them first or last. For example:
 
 ```Smalltalk
 #(a nil z b) sorted: #value ascending undefinedFirst. "#(nil #a #b #z)"
 #(a nil z b) sorted: #value ascending undefinedLast. "#(#a #b #z nil)"
 ```
 
-Finally, you can use a chained sorted function in case you have elements of the same priority in the first sort function.
+Finally, you can use a chained sort function in case you have elements of the same priority in the first sort function.
 
-In this next example, we sort by size and for elements of same size we sort by alphabetical order:
+In this next example, we sort by size and for elements of the same size we sort by alphabetical order:
 
 ```Smalltalk
-#('test' 'toto1' 'test2' 'toto') sorted: #size ascending, #yourself ascending "#('test' 'toto' 'test2' 'toto1')"
+#('test' 'toto1' 'test2' 'toto') sorted: #size ascending , #yourself ascending "#('test' 'toto' 'test2' 'toto1')"
 ```
 
 ## Sorting via a block
