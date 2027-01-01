@@ -43,23 +43,24 @@ We will explore these possibilities in the following sections.
 
 ### Find pragmas in the IDE
 
-During the development of the application, the developer might need to browse the currents senders of a pragma. This can be done in the same way we browse method selectors in Pharo.
+During the development of the application, the developer might need to browse the current senders of a pragma. This can be done in the same way we browse method selectors in Pharo.
 
 You can:
-- Select a symbol is the name of the pragma and type `CMD + n` (or `CTRL + n` depending on your operating system).
-- Select a symbol which is the name of the pragma and right click on it then select `Browse senders` in the search menu.
-- Type the name of the pragma in the Spotter (`SHIFT + ENTER` to open Spotter) followed by `#p`.
-- Use the `Finder` (accessible via the menu through path: `Menubar -> Tools -> Finder`) and select the `Pragmas` mode.
+
+- Select a symbol which is the name of the pragma and type `CMD + n` (or `CTRL + n` depending on your operating system).
+- Select a symbol which is the name of the pragma and right click on it then select `Code search... > Senders of it`.
+- Type the name of the pragma in the Spotter (`SHIFT + ENTER` to open Spotter) followed by `#s` (for "Senders").
+- Use the `Finder` (accessible via the menu through path: `Menubar -> Browse -> Finder`) and select the `Pragmas` mode.
 - Send the message `senders` to a symbol which is the name of the pragma.
 
 ### Get the pragmas of a CompiledMethod
 
-If you have a compile method you can directly ask it his pragmas via the `#pragmas` method.
+If you have a compiled method you can directly ask it its pragmas via the `#pragmas` method.
 
-For example, you can get all methods with a pragma like this:
+For example, you can browse all methods with a pragma like this:
 
 ```Smalltalk
-SystemNavigation new browseAllSelect: [ :method | method pragmas isNotEmpty]
+SystemNavigation new browseAllSelect: [ :method | method pragmas isNotEmpty ]
 ```
 
 ### Collect pragmas in a hierarchy
@@ -69,11 +70,12 @@ When you want to use the pragmas in your application you have two ways to collec
 The Pragma class implements different ways to get to pragmas depending on your requirements.
 
 You can use:
+
 - `allNamed: aSymbol from: aSubClass to: aSuperClass`
 - `allNamed: aSymbol from: aSubClass to: aSuperClass sortedByArgument: anInteger`
 - `allNamed: aSymbol in: aClass`
 - `allNamed: aSymbol in: aClass sortedByArgument: anInteger`
-...
+- ...
 
 In our example, we might want to use this way of accessing our pragmas if all parameters are defined in a configuration object.
 
@@ -91,21 +93,34 @@ Pragma allNamed: #applicationParameterOptional: from: MyConfiguration to: MyAbst
 
 ### Collect pragmas in the image
 
-You can also use the Pragma class to collect pramgas in the entire image by using:
-- `allNamed: aSymbol `
-  
-A second, now less reccomended way to collect pragmas, is to use the PragmaCollector. This class can be configured with a query and will return all the pragmas matching the query.
+You can also use the Pragma class to collect pragmas in the entire image by using:
 
-To configure the PragmaCollector we need to send implement a filter block. If we want to collect the `primitive:` pragmas:
+- `allNamed: aSymbol`
+
+In our example we can access them this way:
 
 ```Smalltalk
-PragmaCollector filter: [:prg | prg selector = #'primitive:' ]
+Pragma allNamed: #applicationParameterOptional:
+```
+
+Or we can select only non optional parameters this way:
+
+```Smalltalk
+(Pragma allNamed: #applicationParameterOptional:) reject: [ :pragma | pragma argumentAt: 1 ]
+```
+
+A second, now less recommended way to collect pragmas, is to use the PragmaCollector. It is useful only if you need to be notified when pragmas are added or removed. This class can be configured with a query and will return all the pragmas matching the query.
+
+To configure the PragmaCollector we need to implement a filter block. If we want to collect the `primitive:` pragmas:
+
+```Smalltalk
+PragmaCollector filter: [ :pragma | pragma selector = #primitive: ]
 ```
 
 Once configured we can execute the collection of the pragmas by sending the method #reset to the pragma collector:
 
 ```Smalltalk
-(PragmaCollector filter: [:prg | prg selector = #'primitive:' ]) reset
+(PragmaCollector filter: [ :pragma | pragma selector = #primitive: ]) reset
 ```
 
 Then you can iterate on the result using `#do:`, `#collect:`, `#reject:`, etc or use them directly through `#collected`. 
@@ -113,24 +128,19 @@ Then you can iterate on the result using `#do:`, `#collect:`, `#reject:`, etc or
 In our example we might want to access them this way:
 
 ```Smalltalk
-(PragmaCollector filter: [:prg | prg selector = #'applicationParameterOptional:' ]) reset collected
-```
-
-Or we can select only non optional parameters this way:
-
-```Smalltalk
-(PragmaCollector filter: [:prg | prg selector = #'applicationParameterOptional:' and: [ (prg argumentAt: 1) not ] ]) reset collected
+(PragmaCollector filter: [ :pragma | pragma selector = #applicationParameterOptional: ]) reset collected
 ```
 
 ## Act on collected pragmas
 
-Once collected, we need use the pragmas to implement the feature we want.
+Once collected, we need to use the pragmas to implement the feature we want.
 
 For that, the pragmas can answer diverse messages to get their context. For example, they can answer to:
-- `#method` : Returns the CompiledMethod in which the pragmas is.
-- `#arguments` : Returns the arguments of the pragmas.
+
+- `#method` : Returns the CompiledMethod in which the pragma is.
+- `#arguments` : Returns the arguments of the pragma.
 - `#argumentAt:` : Returns the value of the n-th argument of the pragma instance.
-- `#argumentNamed:`: Returns the value of the arguemnts following a subpart of the pragma selector. This is available since Pharo 8.
+- `#argumentNamed:`: Returns the value of the argument following a subpart of the pragma selector.
 - `#selector` : Returns the pragma selector.
 - `#methodClass` : Returns the class in which the method containing the pragma is.
 
@@ -139,41 +149,39 @@ With that information, we can then build our handler.
 The next snippet will collect the senders of our example pragma and generate user documentation about them:
 
 ```Smalltalk
-String
-    streamContents: [ :stream | 
-        stream
-            << 'Documentation';
-            lf;
-            lf.
-        (PragmaCollector filter: [ :prg | prg selector = 'applicationParameterOptional:' ]) reset
-            do: [ :pragma | 
-                stream
-                    << '- ';
-                    << pragma methodSelector.
-                (pragma argumentAt: 1) ifTrue: [ stream << ' (Optional)' ].
-                stream
-                    << ': ';
-                    << pragma method comment;
-                    lf ] ]
+String streamContents: [ :stream |
+	stream
+		<< 'Documentation';
+		lf;
+		lf.
+	(Pragma allNamed: #applicationParameterOptional:) do: [ :pragma |
+		stream
+			<< '- ';
+			<< pragma methodSelector.
+		(pragma argumentAt: 1) ifTrue: [ stream << ' (Optional)' ].
+		stream
+			<< ': ';
+			<< pragma method comment;
+			lf ] ]
 ```
 
 Here is an example on how to use `#argumentNamed:`:
 
 ```Smalltalk
-(PragmaCollector filter: [:prg | prg selector = #'loaderNamed:priority:' and: [ (prg argumentNamed: #priority) > 0 ] ]) reset collected
+(Pragma allNamed: #loaderNamed:priority:) select: [ :pragma | (pragma argumentNamed: #priority) > 0 ]
 ```
 
 ## Examples of pragma usage
 
 Pragmas are used for many things in Pharo and you can find examples of their usage by browsing Pharo code using them.
 
-For example, the setting framework is built with pragmas. The pragma `<systemSetting>` is used to register new settings the setting browser.
+For example, the setting framework is built with pragmas. The pragma `<systemsettings>` is used to register new settings in the settings browser.
 
-And other examples can be found in the world menu registration and is explain if the page [Menubar and World menu](MenuBar.md).
+Another example is the registration of the entries of the world menu, which is explained in the page [Menubar and World menu](MenuBar.md).
 
 ### Pragmas used in the IDE
 
-Some pragmas are interesting to know in Pharo IDE. You can find information on them on [this page](InterestingsToKnowForBeginners.md#useful-pragmas)
+Some pragmas are interesting to know in the Pharo IDE. You can find information on them on [this page](InterestingsToKnowForBeginners.md#useful-pragmas)
 
 ## See also
 
