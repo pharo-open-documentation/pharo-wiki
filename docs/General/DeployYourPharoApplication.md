@@ -524,7 +524,7 @@ cp ${ARCHIVE_LOCATION}MaterialDesignLite.zip $DEST/
 cd $DEST
 
 # Get a VM and unzip the application
-wget --quiet -O - https://get.pharo.org/64/vm${PHARO} | bash
+wget --quiet -O - get.pharo.org/64/vm${PHARO} | bash
 unzip MaterialDesignLite.zip
 
 # Launch the application and initialize it on a free and open port
