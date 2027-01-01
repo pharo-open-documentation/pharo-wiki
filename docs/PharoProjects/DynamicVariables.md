@@ -4,16 +4,14 @@ Pharo contains a system of dynamic variables which are global variables whose va
 
 > Be careful when you use these variables. They should not be used just as a global variable to make access to it easier in the code.
 
-A logger system is good example of the usefulness of dynamic variables. In such a system, we can imagine that we have a default logger that will be used to record logs. However, in some specific cases we want to use a custom logger. In that case a dynamic variable can do the work. If you wish to see it at work you can check this [logger project using it](https://github.com/jecisc/TinyLogger).
+A logger system is a good example of the usefulness of dynamic variables. In such a system, we can imagine that we have a default logger that will be used to record logs. However, in some specific cases we want to use a custom logger. In that case a dynamic variable can do the work. If you wish to see it at work you can check this [logger project using it](https://github.com/jecisc/TinyLogger).
 
 ## Create a new dynamic variable
 
 To create a new dynamic variable you just need to create a new subclass of `DynamicVariable`:
 
 ```Smalltalk
-DynamicVariable subclass: #MyVariable
-	slots: {  }
-	classVariables: {  }
+DynamicVariable << #MyVariable
 	package: 'MyProject'
 ```
 
@@ -24,7 +22,7 @@ It is possible to assign a default value to your dynamic variable. To do so, you
 ```Smalltalk
 MyVariable>>default
 	^ MyDefaultObject
- ```
+```
  
 ## Use your dynamic variable
 
@@ -49,9 +47,7 @@ MyVariable value: MyNewObject during: [
 Here is the way dynamic variables are used in the `TinyLogger` project cited above.
 
 ```Smalltalk
-DynamicVariable subclass: #TinyCurrentLogger
-	slots: {  }
-	classVariables: {  }
+DynamicVariable << #TinyCurrentLogger
 	package: 'TinyLogger-Core'
 ```
 
