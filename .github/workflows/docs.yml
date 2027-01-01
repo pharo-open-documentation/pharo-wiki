@@ -12,8 +12,9 @@ on:
 permissions:
   contents: read
 
+# One queue for each branch or pull request, because GitHub keeps only one waiting run in a queue and cancels the others.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
