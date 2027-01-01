@@ -1,22 +1,21 @@
 # How to get Pharo running on WSL
 
-Pharo can be run under Windows 10 Subsystem for Linux (WSL).
+Pharo can be run under the Windows Subsystem for Linux (WSL), on Windows 10 and Windows 11.
 
-- Install WSL (see [microsoft documentation](https://docs.microsoft.com/en-us/windows/wsl/install-win10))
-- Install X Server for Windows (I used [VcXsrv](https://sourceforge.net/projects/vcxsrv/)).
-- Install [Mesa](https://wiki.debian.org/Mesa) with `sudo apt install mesa-utils` (needed because there are missing libraries for the x11 display used by Pharo).
-> Note: The Mesa dependency may be overkill. On the [Pharo install page](https://pharo.org/web/gnu-linux-installation-64) there's mention of some things to do for Ubuntu 16. 
+- Install WSL (see [microsoft documentation](https://learn.microsoft.com/en-us/windows/wsl/install)). Use WSL 2, which can [run Linux GUI applications](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps). 
+- If your version of Windows or WSL does not support GUI applications, install an X Server for Windows (I used [VcXsrv](https://sourceforge.net/projects/vcxsrv/)).
+- If libraries are missing for the display used by Pharo, install [Mesa](https://wiki.debian.org/Mesa) with `sudo apt install mesa-utils`.
 - Install Pharo:
 
 ```bash
-$ mkdir MyPharo
-$ cd MyPharo/
-$ curl -L https://get.pharo.org/64/ | bash
+mkdir MyPharo
+cd MyPharo/
+curl -L https://get.pharo.org/64/stable+vm | bash
+./pharo-ui Pharo.image
 ```
 
-The last step can also be the Pharo Launcher.
+The last step can also be the Pharo Launcher. To get another version of Pharo, see [how to run Pharo from the command line](HowToRunPharoFromCommandLine.md).
 
-> Note: Last time it has been tested, only Pharo of version >= 6 64bit could be run.
-> Pharo 32bits is not compatible because of a missing part of the kernel.
+> Note: Use the 64 bits version of Pharo. Pharo 32 bits is not compatible because of a missing part of the kernel.
 
 For other Pharo/WSL issues, see [this blog](https://fuhrmanator.github.io/2019/02/27/Pharo-in-WSL.html). 
