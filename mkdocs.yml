@@ -9,7 +9,7 @@ edit_uri: edit/master/
 docs_dir: docs
 site_dir: site
 
-# Pages that the README keeps commented out (work in progress). They stay reachable by URL but are not in the navigation.
+# Pages that the README keeps commented out (work in progress) or that are obsolete. They stay reachable by URL but are not in the navigation.
 not_in_nav: |
   /ExternalProjects/DataStructures/DataFrame.md
   /ExternalProjects/Export/Arff.md
@@ -17,6 +17,7 @@ not_in_nav: |
   /ExternalProjects/Export/HTML.md
   /ExternalProjects/Export/XML.md
   /General/Files.md
+  /General/Travis.md
   /PharoProjects/Metalinks.md
   /PharoProjects/ObjectsSerialization.md
 
@@ -97,7 +98,6 @@ nav:
           - General/CJKInputMethod.md
           - General/TweakingBigImages.md
           - General/ImageFileFormat.md
-          - General/Travis.md
           - General/GraphicalStack.md
       - Pharo language:
           - General/Extensions.md
