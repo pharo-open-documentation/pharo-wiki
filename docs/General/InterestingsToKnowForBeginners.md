@@ -14,13 +14,13 @@ The Pharo API is extensive. In this section we will explain various methods exis
 String concatenation can be costly because it will create a new string instance and copy the content of the two strings at each concatenation. To make it more efficient, Pharo includes a method to create a String via a stream:
 
 ```Smalltalk
-'This is a ', 'string concatenation ' , 'that is not really' , ' ' , ' efficient'.
+'This is a ' , 'string concatenation ' , 'that is not really' , ' ' , 'efficient'.
 
-String streamContents: [ :aStream | aStream << 'This is a '<< 'string concatenation ' << 'that is ' << ' ' << ' efficient' ]
+String streamContents: [ :aStream | aStream << 'This is a ' << 'string concatenation ' << 'that is' << ' ' << 'efficient' ]
 ```
 
 ## Evaluatable objects (Blocks and Symbols)
-Pharo's Blocks and Symbols have an interesting property: they are polymorphic through `#value:` and `#cull:` methods.
+Pharo's Blocks and Symbols have an interesting property: they both understand the messages `#value:` and `#cull:`.
 
 For example, the two code snippets below are equivalent:
 
@@ -28,26 +28,31 @@ For example, the two code snippets below are equivalent:
 #class value: Object new
 ```
 
-```
-[ :o | o class ] value: Object new
+```Smalltalk
+[ :object | object class ] value: Object new
 ```
 
 They both return the class of an object.
 
 This means that for methods taking a one-argument block as a parameter, this block can be replaced by a symbol. The effect is that the unary method named by the symbol will be executed with the object as the receiver.
 
-The difference between `#value:` and `#cull:` is that `#value:` requires a parameter when `#cull:` can work with or without a parameter.
+The difference between `#value:` and `#cull:` is visible on blocks without parameter: `#value:` raises an error, while `#cull:` ignores the argument.
+
+```Smalltalk
+[ 42 ] cull: 3. "42"
+[ 42 ] value: 3. "Error: This block accepts 0 arguments, but was called with 1 argument."
+```
 
 The common usage of this feature is via iterators. For example, if you want to collect the result of the `name` method of all objects in a collection you can either do:
 
-```
-objectCollection collect: [ :o | o name ].
+```Smalltalk
+objectCollection collect: [ :object | object name ]
 ```
 
 or
 
-```
-objectCollecton collect: #name
+```Smalltalk
+objectCollection collect: #name
 ```
 
 The second way is shorter and often more readable.
@@ -64,15 +69,16 @@ The second way is shorter and often more readable.
 	
 - Editing multiple methods side by side
 	* Click on a method
-	* Hold down the `CTRL` key
-	* Click on all the methods you want to edit. 
-	* Tabs are displayed with the source code of the methods selected.
+	* Hold down the `CMD` key on macOS or the `CTRL` key on Windows and Linux
+	* Click on all the methods you want to edit
+	* Tabs are displayed with the source code of the methods selected
 
 ## Flags
 
 It is possible to "flag" methods in Pharo in order to be able to retrieve them later. This can be done by sending the `#flag:` message to self with a symbol as parameter which is the flag to be used.
 
 Commonly used flags are:
+
 - `#todo` to mark code that needs work to be done.
 - `#hack` to mark hackish code.
 - `#broken` to mark broken code.
@@ -84,13 +90,13 @@ Flags will not modify the execution of a method. Flags are just used to tag meth
 
 For example, the method below will return `42` if executed as if there was no call to `#flag:` method.
 
-```
+```Smalltalk
 myUnfinishedMethod
-	self flag: #TODO. "Some process to be done here."
+	self flag: #todo. "Some process to be done here."
 	^ 42
 ```
 
-To retrieve methods for which you set flag(s), just search for senders of your flag. For example, to retrieve methods flagged with `#todo`, either inspect the result of the following script: `#todo senders` or just select the symbol and press Meta+N (shortcut for "Browse senders").
+To retrieve methods for which you set flag(s), just search for senders of your flag. A flag is case-sensitive: `#todo` and `#TODO` are two different flags. For example, to retrieve methods flagged with `#todo`, either inspect the result of the following script: `#todo senders` or just select the symbol and press `CMD/CTRL + n` (shortcut for "Browse senders").
 
 ## Useful pragmas
 
@@ -107,19 +113,19 @@ Pragmas allow one to tag methods. They are similar to Java's annotations. Some p
 
 ### Influence execution of methods
 
-- `<expectedFailure>` for instance-side methods of subclasses of `TestCase`, will make the test green when it is failing. But, although we expect that the test will fail, a success of the test (i.e. not assertion missed) will show as a failure.
+- `<expectedFailure>` for instance-side methods of subclasses of `TestCase`, will make the test green when it is failing. But, although we expect that the test will fail, a success of the test (i.e. no failed assertion) will show as a failure.
 
 ### Influence Debugger
 - `<debuggerCompleteToSender>` allows one to tell the debugger to open itself on the method that sends the message corresponding to the method holding the `<debuggerCompleteToSender>` pragma.
 
 For example, let us consider these two methods:
-```st
+```Smalltalk
 foo
 	<debuggerCompleteToSender>
 	Error signal: 'foo'
 ```
 
-```st
+```Smalltalk
 fooCaller
 	self foo
 ```
