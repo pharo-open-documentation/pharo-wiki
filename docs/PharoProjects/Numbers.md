@@ -1,5 +1,5 @@
 # Numbers
-This page provides some hints for using Pharo's numbers. For more detailled information, check [Pharo by Example book](http://books.pharo.org/pharo-by-example).
+This page provides some hints for using Pharo's numbers. For more detailed information, check [Pharo by Example book](http://books.pharo.org/pharo-by-example).
 
 
 ## Numbers are not primitive
@@ -13,10 +13,18 @@ Which is an interesting feature because it means that extension methods can be a
 5 seconds. "0:00:00:05"
 ```
 
-`#seconds` method creates a new instance of `Duration` representing the number second required.
+The `#seconds` method creates a new instance of `Duration` representing this number of seconds.
 
 ## Scaled decimals
-Scaled decimals allow one to model rationals. That is to say numbers with a fixed number of decimals. They are handy when dealing with money for example. It is possible to create a ScaledDecimal from its litteral form using the `s` notation: `1.45s2` which will store 1.45 with 2 digits precision in decimals.
+Scaled decimals (`ScaledDecimal`) model exact numbers printed with a fixed number of decimals. They are handy when dealing with money for example. It is possible to create a `ScaledDecimal` from its literal form using the `s` notation: `1.45s2` stores 1.45 and prints it with 2 decimals.
+
+The value is kept as a fraction, so that the operations do not lose precision. Multiplying two scaled decimals adds their scales:
+
+```Smalltalk
+0.1s2 * 3 = 0.3s2. "true"
+1.45s2 * 1.45s2. "2.1025s4"
+(1/3) asScaledDecimal: 2. "0.33s2"
+```
 
 ## Special numbers
 - Infinity: `Float infinity`
@@ -38,5 +46,7 @@ A specific subclass of `Number` can be used to ensure that the object created by
 
 ```Smalltalk
 Integer readFrom: '10'. "10"
-Float readFrom: '1.0'. "1.0"
+Float readFrom: '1'. "1.0"
 ```
+
+If the string does not start with a number, those methods raise an error.
