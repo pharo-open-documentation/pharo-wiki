@@ -3,6 +3,7 @@
 Pharo projects often require a configuration to declare how they should be loaded. This configuration is done via **Baselines**. A baseline defines the packages of the project, their dependencies to each other and to external projects and independent sub-groups that can be loaded.
 
 Adding a baseline to a project has some advantages:
+
 - It makes it easier to load the project
 - It makes it easier for others to contribute to your project
 - It allows the users of the project to be unaware of the project's dependencies
@@ -24,7 +25,7 @@ Metacello new
 ```
 
 - `baseline:` is the name of the baseline without the `BaselineOf` prefix. Here it loads `BaselineOfMaterialDesignLite`.
-- `repository:` is the location of the project in the form `github://{owner}/{projectName}:{version}/{subfolder}`. The version and subfolder are optional. The version can be: nothing (loads master branch), a branch name, a tag/release or a commit SHA.
+- `repository:` is the location of the project in the form `github://{owner}/{projectName}:{version}/{subfolder}`. The version and subfolder are optional. The version can be: nothing (loads the branch `master`), a branch name, a tag/release or a commit SHA.
 
 This loads the default group of the project. To load only some groups, use `load:`, or to handle conflicts, warnings or other options, see [How to load a git project using its baseline](#how-to-load-a-git-project-using-its-baseline).
 
@@ -33,13 +34,11 @@ This loads the default group of the project. To load only some groups, use `load
 The first step to create a baseline is to create a new subclass of `BaselineOf`. In the following example, `MyProject` is to be substituted by the name of your project:
 
 ```Smalltalk
-BaselineOf subclass: #BaselineOfMyProject
-	slots: {  }
-	classVariables: {  }
+BaselineOf << #BaselineOfMyProject
 	package: 'BaselineOfMyProject'
 ```
 
-This class should be in a package separated from other packages' projects. The package holding the baseline **must** have the same name as the baseline. To summarize, `BaselineOfMyProject` class is in the `BaselineOfMyProject` package.
+This class should be in its own package, separated from the other packages of the project. The package holding the baseline **must** have the same name as the baseline. To summarize, `BaselineOfMyProject` class is in the `BaselineOfMyProject` package.
 
 Then, create a method that defines the spec of the project for the commit it will be included in.
 
@@ -55,24 +54,29 @@ baseline: spec
 
 > The name of this method does not have to be `#baseline:`; however, that is the name that is commonly used. In fact, it is the `<baseline>` pragma which specifies that the method defines the spec of the project.
 
-If your project is stored using a metadataless format (Tonel or FileTree metadataless), which is the default since Pharo 6, you need to add this method to your baseline:
+Metacello then needs to know that your project has no metadata (this is the case of all the projects stored in Tonel or in metadataless FileTree). Otherwise, it cannot update the project once it is loaded.
+
+=== "Pharo 12 and later"
+
+    There is nothing to do. This is the default.
+
+=== "Pharo 9 to 11"
+
+    Add this method to your baseline:
+
+    ```Smalltalk
+    projectClass
+    	^ MetacelloCypressBaselineProject
+    ```
+
+    The method is common to all projects using a metadataless format. The class it returns does not depend on the name of your baseline.
+
+`MetacelloCypressBaselineProject` is deprecated in Pharo 14. If your project should be loadable both in Pharo 9 to 11 and in recent versions, use this version, which works everywhere:
 
 ```Smalltalk
 projectClass
-	^ MetacelloCypressBaselineProject
+	^ Smalltalk globals at: #MetacelloCypressBaselineProject ifAbsent: [ super projectClass ]
 ```
-
-Or, if the project should be loadable in Pharo < 6.1, use this version:
-
-```Smalltalk
-projectClass
-	^ [ self class environment at: #MetacelloCypressBaselineProject ]
-	on: NotFound
-	do: [ super projectClass ]
-```
-> The method is common to all projets using the metadataless format and the class return does not depend on the name of your baseline.
-
-This will allow Metacello to be able to update your project and is needed because the default project class of Metacello used metadata to know if an update was needed.
 
 ### Define packages forming your project
 
@@ -118,7 +122,7 @@ baseline: spec
 
 The method `#requires:` will define the list of dependencies of a specific package.
 
-Another way to declare requirements is to use the method `#includes:`. This method takes a collection of declarations as a parameter and will notify Metacello that all of them should include the package if they are loaded. This is helpful when defining platform-specific requirements, in case we want one of our packages to come with a platform-dependant package, which is depending on this package. See example in section *[Loads different packages depending on the Pharo version](#loads-different-packages-depending-on-the-pharo-version)*.
+Another way to declare requirements is to use the method `#includes:`. This method takes a collection of declarations as a parameter and will notify Metacello that all of them should include the package if they are loaded. This is helpful when defining platform-specific requirements, in case we want one of our packages to come with a platform-dependent package, which depends on this package. See example in section *[Loads different packages depending on the Pharo version](#loads-different-packages-depending-on-the-pharo-version)*.
 
 ### Define external dependencies
 
@@ -139,7 +143,7 @@ spec
 This snippet should be configured with:
 
 - `{BaselineName}`: The name of the baseline to load (e.g, `'MaterialDesignLite'` to load `BaselineOfMaterialDesignLite`)
-- `{prefix}`: This is host-specific:
+- `{prefix}`: This is host-specific:
   - `github` for github
   - `bitbucket` for bitbucket
   - `gitlab` for gitlab
@@ -147,7 +151,7 @@ This snippet should be configured with:
 - `{url}`: Base url to the git host. Mandatory when prefix `git` is used, optional for other prefixes (can be useful for self hosted gitlab for example)
 - `{owner}`: Name of the user or organization hosting the project
 - `{projectName}`: Name of the project
-- `{version}`: This parameter is optional (defaults to master). It can be the name of a branch, a tag like `'v1.2.0'` or `'v1.x.x'`, or a the SHA of a commit
+- `{version}`: This parameter is optional. It can be the name of a branch, a tag like `'v1.2.0'` or `'v1.x.x'`, or the SHA of a commit. Without it, Metacello clones the branch `master`, so give it when the main branch of the project has another name, such as `main`. If the project is already in your Iceberg repositories, the branch currently checked out is used.
 - `{subfolder}`: This parameter is optional in case the code is not at the root of the project. It should point to the sub-folder containing the code
 
 Example:
@@ -155,12 +159,12 @@ Example:
 ```Smalltalk
 spec
 	baseline: 'MaterialDesignLite'
-	with: [ spec repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src']
+	with: [ spec repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src' ]
 ```
 
 ##### Depend on a subset of a git project
 
-Some projects can defines `groups` in their baselines. They are subsets of the project that can be loaded independently.
+Some projects define `groups` in their baselines. They are subsets of the project that can be loaded independently.
 The previous snippet can also be customized to load only a specific group of the dependency like this:
 
 
@@ -169,9 +173,8 @@ spec
 	baseline: 'MaterialDesignLite'
 	with: [
 		spec
-		loads: #('Extensions');
-		repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src'
-	]
+			loads: #('Extensions');
+			repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src' ]
 ```
 
 Once the dependency is defined, add `BaselineName` to the list of the required dependencies of the package depending on it.
@@ -201,8 +204,8 @@ materialDesignLite: spec
 	spec
 		baseline: 'MaterialDesignLite'
 		with: [
-			spec  
-				loads: #('Extensions');
+			spec
+				loads: #('Extensions');
 				repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src'
 		]
 ```
@@ -319,7 +322,7 @@ baseline: spec
 				package: 'MyProject-Tests' with: [ spec requires: #('MyProject') ];
 				package: 'MyProject-Gui' with: [ spec requires: #('MyProject') ];
 				package: 'MyProject-Gui-Tests' with: [ spec requires: #('MyProject-Tests') ];
-				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ] ].
+				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ].
 
 			"Groups"
 			spec
@@ -327,7 +330,7 @@ baseline: spec
 				group: 'Tests' with: #('MyProject-Tests' 'MyProject-Gui-Tests');
 				group: 'Gui' with: #('MyProject-Gui');
 				group: 'Example' with: #('MyProject-Examples');
-				group: 'All' with: #('Model' 'Tests' 'Gui' 'Example')
+				group: 'All' with: #('Model' 'Tests' 'Gui' 'Example') ]
 ```
 
 > To load a project with a given group, you can check the section [loading groups](#loading-groups).
@@ -354,7 +357,7 @@ baseline: spec
 				package: 'MyProject-Tests' with: [ spec requires: #('MyProject') ];
 				package: 'MyProject-Gui' with: [ spec requires: #('MyProject') ];
 				package: 'MyProject-Gui-Tests' with: [ spec requires: #('MyProject-Tests') ];
-				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ] ].
+				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ].
 
 			"Groups"
 			spec
@@ -363,7 +366,7 @@ baseline: spec
 				group: 'Tests' with: #('MyProject-Tests' 'MyProject-Gui-Tests');
 				group: 'Gui' with: #('MyProject-Gui');
 				group: 'Example' with: #('MyProject-Examples');
-				group: 'All' with: #('Model' 'Tests' 'Gui' 'Example')
+				group: 'All' with: #('Model' 'Tests' 'Gui' 'Example') ]
 ```
 
 ### Pre/post load actions
@@ -416,52 +419,82 @@ postload: loader package: packageSpec
 
 #### Pre/post load actions scoped to a dependency
 
-The hooks can also be attached to a dependency instead of the whole project. Declare them in the second parameter block of `#baseline:with:`, next to the repository of the dependency:
+It is also possible to execute some code around the loading of a dependency instead of the whole project.
 
-- The pre-load hook is executed after the baseline of the dependency is loaded and before its code is loaded.
-- The post-load hook is executed after the code of the dependency is loaded.
+=== "Pharo 12 and later"
 
-Those hooks are only executed when the dependency is actually loaded. If the group being loaded does not include the dependency, its hooks are not executed.
+    Attach the hooks to the package of your project which requires the dependency, in the second parameter block of `#package:with:`:
 
-Example:
+    - The pre-load hook is executed after the dependency is loaded and before your package is loaded.
+    - The post-load hook is executed after your package is loaded.
 
-```Smalltalk
-baseline: spec
-	<baseline>
-	spec
-		for: #common
-		do: [
-			"Dependencies"
-			spec
-				baseline: 'MaterialDesignLite'
-				with: [ spec
-					repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src';
-					preLoadDoIt: #'preloadMaterialDesignLite:package:';
-					postLoadDoIt: #'postloadMaterialDesignLite:package:' ].
+    ```Smalltalk
+    baseline: spec
+    	<baseline>
+    	spec
+    		for: #common
+    		do: [
+    			"Dependencies"
+    			spec
+    				baseline: 'MaterialDesignLite'
+    				with: [ spec repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src' ].
 
-			"Packages"
-			spec
-				package: 'MyProject';
-				package: 'MyProject-Gui' with: [ spec requires: #('MyProject' 'MaterialDesignLite') ] ]
-```
+    			"Packages"
+    			spec
+    				package: 'MyProject';
+    				package: 'MyProject-Gui' with: [ spec
+    					requires: #('MyProject' 'MaterialDesignLite');
+    					preLoadDoIt: #'materialDesignLiteLoaded:package:' ] ]
+    ```
+
+    > The hooks declared on the dependency itself, as in Pharo 9 to 11, are accepted but never executed.
+
+=== "Pharo 9 to 11"
+
+    Declare the hooks in the second parameter block of `#baseline:with:`, next to the repository of the dependency:
+
+    - The pre-load hook is executed after the baseline of the dependency is loaded and before its code is loaded.
+    - The post-load hook is executed after the code of the dependency is loaded.
+
+    Those hooks are only executed when the dependency is part of what is loaded. If the group being loaded does not include the dependency, its hooks are not executed.
+
+    ```Smalltalk
+    baseline: spec
+    	<baseline>
+    	spec
+    		for: #common
+    		do: [
+    			"Dependencies"
+    			spec
+    				baseline: 'MaterialDesignLite'
+    				with: [ spec
+    					repository: 'github://DuneSt/MaterialDesignLite:v1.x.x/src';
+    					preLoadDoIt: #'preloadMaterialDesignLite:package:';
+    					postLoadDoIt: #'materialDesignLiteLoaded:package:' ].
+
+    			"Packages"
+    			spec
+    				package: 'MyProject';
+    				package: 'MyProject-Gui' with: [ spec requires: #('MyProject' 'MaterialDesignLite') ] ]
+    ```
+
+    ```Smalltalk
+    preloadMaterialDesignLite: loader package: packageSpec
+
+    	Transcript crLog: 'MaterialDesignLite is about to be loaded'
+    ```
 
 The hook methods take the same optional parameters as the project-level hooks:
 
 ```Smalltalk
-preloadMaterialDesignLite: loader package: packageSpec
-
-	Transcript crLog: 'MaterialDesignLite is about to be loaded'
-```
-
-```Smalltalk
-postloadMaterialDesignLite: loader package: packageSpec
+materialDesignLiteLoaded: loader package: packageSpec
 
 	Transcript crLog: 'MaterialDesignLite is loaded'
 ```
 
 ### Loads different packages depending on the Pharo version
 
-It might be useful to load some packages in specific Pharo versions only. For example, if we have a compatibility package for Pharo 6, we do not want to load it in Pharo 7.
+It might be useful to load some packages in specific Pharo versions only. For example, if we have a compatibility package for Pharo 9, we do not want to load it in Pharo 14.
 
 This is possible with the different spec attributes.
 
@@ -469,17 +502,17 @@ Up until now we defined everything in a spec for `#common`, which applies to all
 
 We can add in the baseline a special `#for:do:` command taking as parameter a specific attribute.
 
-Every Pharo version contains some default attributes. For a Pharo version X.Y we have:
+Every Pharo version contains some default attributes. For a Pharo version X we have:
 
 - `#pharo`
-- `#pharoX.x`
-- `#pharoX.Y.x`
+- `#'pharoX.x'`
+- `#'pharoX.0.x'`
 
-For example for Pharo 6.1:
+For example for Pharo 14:
 
 - `#pharo`
-- `#pharo6.x`
-- `#pharo6.1.x`
+- `#'pharo14.x'`
+- `#'pharo14.0.x'`
 
 Those attributes can be used to define a spec that will be executed only in the images containing the corresponding tags.
 
@@ -499,19 +532,19 @@ baseline: spec
 				package: 'MyProject-Gui-Tests' with: [ spec requires: #('MyProject-Tests') ];
 				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ] ].
 
-			spec
-				for: #'pharo6.x'
-				do: [ spec
-					package: 'MyProject' with: [ spec requires: #('MyProject-Pharo6') ];
-					package: 'MyProject-Pharo6' ].
-			spec
-				for: #(#'pharo3.x' #'pharo4.x' #'pharo5.x' #'pharo6.x')
-				do: [ spec
-					package: 'MyProject' with: [ spec requires: #('MyProject-Pharo3To6') ];
-					package: 'MyProject-Pharo3To6' ] ]
+	spec
+		for: #'pharo9.x'
+		do: [ spec
+			package: 'MyProject' with: [ spec requires: #('MyProject-Pharo9') ];
+			package: 'MyProject-Pharo9' ].
+	spec
+		for: #(#'pharo9.x' #'pharo10.x' #'pharo11.x')
+		do: [ spec
+			package: 'MyProject' with: [ spec requires: #('MyProject-Pharo9To11') ];
+			package: 'MyProject-Pharo9To11' ]
 ```
 
-The `#includes:` method explained in section *[Define packages forming your project](#define-packages-forming-your-project)* is often useful when dealing with platform-specific requirements. Imagine your package `MyProject` will work in Pharo 6 only if `MyProject-Pharo6` is present, but `MyProject-Pharo6` depends on `MyProject`. This can be resolved like this:
+The `#includes:` method explained in section *[Define packages forming your project](#define-packages-forming-your-project)* is often useful when dealing with platform-specific requirements. Imagine your package `MyProject` will work in Pharo 9 only if `MyProject-Pharo9` is present, but `MyProject-Pharo9` depends on `MyProject`. This can be resolved like this:
 
 Example:
 
@@ -529,16 +562,16 @@ baseline: spec
 				package: 'MyProject-Gui-Tests' with: [ spec requires: #('MyProject-Tests') ];
 				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ] ].
 
-			spec
-				for: #'pharo6.x'
-				do: [ spec
-					package: 'MyProject' with: [ spec includes: #('MyProject-Pharo6') ];
-					package: 'MyProject-Pharo6' with: [ spec requires: #('MyProject') ] ].
-			spec
-				for: #(#'pharo3.x' #'pharo4.x' #'pharo5.x' #'pharo6.x')
-				do: [ spec
-					package: 'MyProject' with: [ spec requires: #('MyProject-Pharo3To6') ];
-					package: 'MyProject-Pharo3To6' ] ]
+	spec
+		for: #'pharo9.x'
+		do: [ spec
+			package: 'MyProject' with: [ spec includes: #('MyProject-Pharo9') ];
+			package: 'MyProject-Pharo9' with: [ spec requires: #('MyProject') ] ].
+	spec
+		for: #(#'pharo9.x' #'pharo10.x' #'pharo11.x')
+		do: [ spec
+			package: 'MyProject' with: [ spec requires: #('MyProject-Pharo9To11') ];
+			package: 'MyProject-Pharo9To11' ]
 ```
 
 ### Define custom attributes
@@ -551,9 +584,9 @@ For example:
 
 ```Smalltalk
 customProjectAttributes
-	Smalltalk os isMacOS ifTrue: [ ^ #(#MacOS) ].
-	Smalltalk os isUnix ifTrue: [ ^ #(#Unix) ].
-	Smalltalk os isWindows ifTrue: [ ^ #(#Windows) ]
+	OSPlatform current isMacOS ifTrue: [ ^ #(#MacOS) ].
+	OSPlatform current isUnix ifTrue: [ ^ #(#Unix) ].
+	OSPlatform current isWindows ifTrue: [ ^ #(#Windows) ]
 ```
 
 Then they can be used in the baseline.
@@ -572,13 +605,13 @@ baseline: spec
 				package: 'MyProject-Gui-Tests' with: [ spec requires: #('MyProject-Tests') ];
 				package: 'MyProject-Examples' with: [ spec requires: #('MyProject-Gui') ] ].
 
-			spec
-				for: #(#'MacOS' #'Unix') do: [
-					self osSubprocess: spec.
-					spec package: 'MyProject' with: [ spec requires: #('OSSubprocess') ] ];
-				for: #'Windows' do: [
-					self osWinSubprocess: spec.
-					spec package: 'MyProject' with: [ spec requires: #('OSWinSubprocess') ] ]
+	spec
+		for: #(#'MacOS' #'Unix') do: [
+			self osSubprocess: spec.
+			spec package: 'MyProject' with: [ spec requires: #('OSSubprocess') ] ];
+		for: #'Windows' do: [
+			self osWinSubprocess: spec.
+			spec package: 'MyProject' with: [ spec requires: #('OSWinSubprocess') ] ]
 ```
 
 ```Smalltalk
@@ -649,32 +682,33 @@ baseline: spec
 				group: 'Example' with: #('MyProject-Examples');
 				group: 'All' with: #('Model' 'Tests' 'Gui' 'Example') ].
 
-			spec
-				for: #'pharo6.x'
-				do: [ spec
-					package: 'MyProject' with: [ spec includes: #('MyProject-Pharo6') ];
-					package: 'MyProject-Pharo6' with: [ spec requires: #('MyProject') ] ].
+	spec
+		for: #'pharo9.x'
+		do: [ spec
+			package: 'MyProject' with: [ spec includes: #('MyProject-Pharo9') ];
+			package: 'MyProject-Pharo9' with: [ spec requires: #('MyProject') ] ].
 
-			spec
-				for: #(#'pharo3.x' #'pharo4.x' #'pharo5.x' #'pharo6.x')
-				do: [ spec
-					package: 'MyProject' with: [ spec requires: #('MyProject-Pharo3To6') ];
-					package: 'MyProject-Pharo3To6' ] ].
+	spec
+		for: #(#'pharo9.x' #'pharo10.x' #'pharo11.x')
+		do: [ spec
+			package: 'MyProject' with: [ spec requires: #('MyProject-Pharo9To11') ];
+			package: 'MyProject-Pharo9To11' ].
 
-			spec
-				for: #(#'MacOS' #'Unix') do: [
-					self osSubprocess: spec.
-					spec package: 'MyProject' with: [ spec requires: #('OSSubprocess') ] ].
+	spec
+		for: #(#'MacOS' #'Unix') do: [
+			self osSubprocess: spec.
+			spec package: 'MyProject' with: [ spec requires: #('OSSubprocess') ] ].
 
-			spec
-				for: #'Windows' do: [
-					self osWinSubprocess: spec.
-					spec package: 'MyProject' with: [ spec requires: #('OSWinSubprocess') ] ]
+	spec
+		for: #'Windows' do: [
+			self osWinSubprocess: spec.
+			spec package: 'MyProject' with: [ spec requires: #('OSWinSubprocess') ] ]
 ```
 
 ```Smalltalk
+"accessing. Only needed to load the project in Pharo 9 to 11"
 projectClass
-	^ MetacelloCypressBaselineProject
+	^ Smalltalk globals at: #MetacelloCypressBaselineProject ifAbsent: [ super projectClass ]
 ```
 
 ```Smalltalk
@@ -703,9 +737,9 @@ osWinSubprocess: spec
 ```Smalltalk
 "accessing"
 customProjectAttributes
-	Smalltalk os isMacOS ifTrue: [ ^ #(#MacOS) ].
-	Smalltalk os isUnix ifTrue: [ ^ #(#Unix) ].
-	Smalltalk os isWindows ifTrue: [ ^ #(#Windows) ]
+	OSPlatform current isMacOS ifTrue: [ ^ #(#MacOS) ].
+	OSPlatform current isUnix ifTrue: [ ^ #(#Unix) ].
+	OSPlatform current isWindows ifTrue: [ ^ #(#Windows) ]
 ```
 
 ```Smalltalk
@@ -768,8 +802,8 @@ Metacello new
 
 This command has two parameters:
 
-- `repository` defining the location of the git project, the version of the project to load and the subdirectory in which the project is stored.
-- `baselineName` is the name of the baseline to load. For example to load the `MaterialDesignLite` project, the baseline name is `MaterialDesignLite` to load the project with `BaselineOfMaterialDesignLite`.
+- `repository` defines the location of the git project, the version of the project to load and the subdirectory in which the project is stored.
+- `baselineName` is the name of the baseline to load. For example to load the `MaterialDesignLite` project, the baseline name is `MaterialDesignLite` to load the project with `BaselineOfMaterialDesignLite`.
 
 The repository parameter is a string that can take different forms depending on if the project is local or hosted remotely.
 
@@ -781,14 +815,14 @@ The repository parameter to load a project from github/gitlab/bitbucket takes th
 
 This snippet should be configured with:
 
-- `{prefix}`: This is host-specific:
+- `{prefix}`: This is host-specific:
   - `github` for github
   - `bitbucket` for bitbucket
   - `gitlab` for gitlab
 - `{optionalHostname}`: Optional server host, for private git servers
 - `{owner}`: Name of the user or organization hosting the project
 - `{projectName}`: Name of the project
-- `{version}`: This parameter is optional, and it defaults to master. It can be the name of a branch, a tag like `'v1.2.0'` or `'v1.x.x'`, or a the SHA of a commit
+- `{version}`: This parameter is optional. It can be the name of a branch, a tag like `'v1.2.0'` or `'v1.x.x'`, or the SHA of a commit. Without it, Metacello clones the branch `master`, so give it when the main branch of the project has another name, such as `main`. If the project is already in your Iceberg repositories, the branch currently checked out is used.
 - `{subfolder}`: This parameter is optional in case the code is at the root of the project. It should point to the sub-folder containing the code.
 
 Example: loading from Github.
@@ -803,7 +837,7 @@ Metacello new
 Example: loading from a private Gitlab host.
 
 ```Smalltalk
-Metacello new 
+Metacello new
 	baseline: 'Ghost';
 	repository: 'gitlab://gitlab.inria.fr:RMOD/Ghost';
 	load
@@ -831,7 +865,7 @@ To load a project from a local repository you can use this form to declare the r
 
 This snippet should be configured with:
 
-- `{prefix}`: This is specific to the file format:
+- `{prefix}`: This is specific to the file format:
   - `filetree` for a Filetree project
   - `tonel` for a Tonel project
 - `{full/path/to/repository}`: is the path to the project on the file system
@@ -858,7 +892,7 @@ Metacello new
 
 #### Loading groups
 
-Sometimes we want to load only specific groups of a project. This can be done be replacing the `load` selector by `load:`.
+Sometimes we want to load only specific groups of a project. This can be done by replacing the `load` selector by `load:`.
 
 The `load:` selector takes a string or a collection of strings as parameter. Each string represents a group name from the baseline.
 
@@ -889,7 +923,7 @@ If we load `ProjB` in those conditions, we will have two problems:
 - The update of `ProjA` from v1.0.0 to v2.0.0
 - A conflict between `ProjC` v1.0.0 and v2.0.0
 
-To manage conflicts we can use the options `onConflict:`, `onUpgrade:` and `onDowngrade:`.
+To manage those cases we can use the options `onConflict:` and `onUpgrade:`.
 
 Example:
 
@@ -897,11 +931,14 @@ Example:
 Metacello new
 	githubUser: 'DuneSt' project: 'MaterialDesignLite' commitish: 'master' path: 'src';
 	baseline: 'MaterialDesignLite';
-	onConflict: [ :ex | ex useIncoming ];
-	onUpgrade: [ :ex | ex useIncoming ];
-	onDowngrade: [ :ex | ex useLoaded ];
+	onConflict: [ :conflict | conflict useIncoming ];
+	onUpgrade: [ :upgrade | upgrade useIncoming ];
 	load
 ```
+
+Use `useLoaded` instead of `useIncoming` to keep the version already in the image.
+
+> Pharo 9 to 14 also have the option `onDowngrade:`. It is deprecated in Pharo 15, where a downgrade is a conflict like the others.
 
 A last conflicting situation happens if Pharo includes a project in the default distribution and you want to load a new version. To manage this case you have the `ignoreImage` option.
 
@@ -909,16 +946,15 @@ A last conflicting situation happens if Pharo includes a project in the default 
 Metacello new
 	githubUser: 'DuneSt' project: 'MaterialDesignLite' commitish: 'master' path: 'src';
 	baseline: 'MaterialDesignLite';
-	onConflict: [ :ex | ex useIncoming ];
-	onUpgrade: [ :ex | ex useIncoming ];
-	onDowngrade: [ :ex | ex useLoaded ];
+	onConflict: [ :conflict | conflict useIncoming ];
+	onUpgrade: [ :upgrade | upgrade useIncoming ];
 	ignoreImage;
 	load
 ```
 
 #### Manage warnings
 
-In some cases a project has problems during the loading, for example, if a package loaded is missing a dependency. When this happen, Metacello will raise a warning. Most of the time the projects can still work, at least partially. If you do not want Metacello to open a warning, you can log them instead. To enable this option you can use the `onWarningLog` or `onWarning:` options.
+In some cases a project has problems during the loading, for example, if a package loaded is missing a dependency. When this happens, Metacello will raise a warning. Most of the time the projects can still work, at least partially. If you do not want Metacello to open a warning, you can log it instead with the option `onWarningLog`, or manage it yourself with the option `onWarning:`. The block of `onWarning:` must resume the warning, otherwise the loading stops there.
 
 Examples:
 
@@ -926,7 +962,9 @@ Examples:
 Metacello new
 	githubUser: 'DuneSt' project: 'MaterialDesignLite' commitish: 'master' path: 'src';
 	baseline: 'MaterialDesignLite';
-	onWarning: [ :ex | Transcript crShow: ex ];
+	onWarning: [ :warning |
+		Transcript crShow: warning.
+		warning resume ];
 	load
 ```
 
@@ -940,9 +978,9 @@ Metacello new
 
 ### From Iceberg
 
-In Pharo 7 a new tool to manage git repositories was introduced: *Iceberg*. This tool allows the developer to load a project via a user interface.
+*Iceberg* is the tool of Pharo to manage git repositories. It allows the developer to load a project via a user interface. You can open it from the menu `Browse > Git Repositories Browser` (`Browse > Iceberg` in Pharo 9 and 10).
 
-The first step is to add your git project to Iceberg. Then right-click on the project name to access a `Metacello` sub-menu to load the project.
+The first step is to add your git project to Iceberg. Then right-click on the project name to access a `Metacello` sub-menu. You can either load the default group of the project, or choose the groups to load.
 
 ![Interface of Iceberg to load a project](Baselines_Image_LoadBaselineViaIceberg.png?raw=true "Interface of Iceberg to load a project")
 
@@ -971,13 +1009,13 @@ Metacello new
 
 This example will lock the project MaterialDesignLite to version v1.1.0.
 
-You can check the list of locked projects via those snippets:
+You can check the list of locked projects via this snippet:
 
 ```Smalltalk
-Metacello registry locked. "Return the list of locked projects from the Metacello registry"
-
-Metacello image locked. "Return the list of locked projects loaded in the image."
+Metacello registrations select: [ :registration | registration locked ]
 ```
+
+> `Metacello registry locked` also exists, but it fails in Pharo 12 and 13.
 
 If you wish to unlock a project, you can use the `unlock` message.
 
@@ -990,13 +1028,16 @@ Metacello new
 	unlock
 ```
 
-During the loading of a project you can also do some specific actions when you encounter a lock. For this you can use the `onLock:` message.
+Since Pharo 10, a locked dependency is skipped during the loading of a project. In Pharo 9, you can do some specific actions when you encounter a lock. For this you can use the `onLock:` message. `honor` keeps the locked version and `break` replaces it.
 
 ```Smalltalk
 Metacello new
 	githubUser: 'DuneSt' project: 'MaterialDesignLite' commitish: 'v1.1.0' path: 'src';
 	baseline: 'MaterialDesignLite';
-	onLock: [ :ex :loaded :incoming | loaded baseName = 'myProject' ifTrue: [ ex break ] ifFalse: [ ex honor ] ];
+	onLock: [ :lock :loaded :incoming |
+		loaded baseName = 'MyProject'
+			ifTrue: [ lock break ]
+			ifFalse: [ lock honor ] ];
 	load
 ```
 
@@ -1065,19 +1106,23 @@ Metacello new
 
 ### Metacello listing feature
 
-The `list` command lists projects in the image or Metacello registry:
+Metacello keeps a registry of the projects it loaded. The `list` command gives the specs of a project of this registry:
 
 ```Smalltalk
-Metacello image
-	baseline: [ :spec | true "spec name beginsWith: 'Seaside'" ];
-	list
-  
 Metacello registry
-	baseline: [ :spec | true "spec name beginsWith: 'Seaside'" ];
+	baseline: 'MaterialDesignLite';
 	list
 ```
 
-This command needs to be inspected to see the list.
+To get all the projects, or to select some of them, use the registrations:
+
+```Smalltalk
+Metacello registrations select: [ :registration | registration baseName beginsWith: 'Material' ]
+```
+
+Those commands need to be inspected to see the list.
+
+> In Pharo 15, the registry also contains the projects included in the default distribution of Pharo.
 
 ### Metacello silently feature
 
@@ -1102,9 +1147,9 @@ Metacello new
 
 ## Deprecated Configuration usage
 
-Configurations (`ConfigurationOf...` classes) were used to store code outside of GitHub, for example on [SmalltalkHub](http://smalltalkhub.com) or SqueakSource. Their support was dropped in Pharo 13.
+Configurations (`ConfigurationOf...` classes) were used to store code outside of GitHub, for example on [SmalltalkHub](http://smalltalkhub.com) or SqueakSource. Their support was dropped in Pharo 12.
 
-This section is only kept to load old code in old versions of Pharo. For new projects, use a baseline hosted on git as described in the rest of this page.
+This section is only kept to load old code in Pharo 11 or older. For new projects, use a baseline hosted on git as described in the rest of this page.
 
 ### Depend on a configuration
 
@@ -1187,7 +1232,7 @@ A configuration can also be declared with `#configuration:with:`:
 
 ```Smalltalk
 processWrapper: spec
-	spec 
+	spec
 		configuration: 'ProcessWrapper'
 		with: [
 			spec
@@ -1211,7 +1256,7 @@ This command has two parameters:
 
 - `owner`: Name of the team or user hosting the project
 - `repositoryName`: Name of the repository on SmalltalkHub
-- `configurationName` is the name of the configuration to load. For example to load the `MaterialDesignLite` project, the baseline name is `MaterialDesignLite` to load the project with `BaselineOfMaterialDesignLite`.
+- `configurationName` is the name of the configuration to load. For example to load the `MaterialDesignLite` project, the baseline name is `MaterialDesignLite` to load the project with `BaselineOfMaterialDesignLite`.
 - `{version}`: Name of the version you wish to reference. It can be something like `'development'`, `'stable'`, `'release1'`, `'1.2.6'`, `'1.0-baseline'`, etc.
 
 Example:
@@ -1244,6 +1289,12 @@ Here is a little script that loads the version managed with git when the project
 Metacello new
 	githubUser: 'DuneSt' project: 'MaterialDesignLite' commitish: 'master' path: 'src';
 	baseline: 'MaterialDesignLite';
-	onConflict: [ :ex :a :b | a projectName = b projectName ifTrue: [ a projectSpec isBaselineOfProjectSpec ifTrue: [ ex useLoaded ] ifFalse: [ ex useIncoming ] ] ifFalse: [ ex resume ] ];
+	onConflict: [ :conflict :loaded :incoming |
+		loaded projectName = incoming projectName
+			ifTrue: [
+				loaded projectSpec isBaselineOfProjectSpec
+					ifTrue: [ conflict useLoaded ]
+					ifFalse: [ conflict useIncoming ] ]
+			ifFalse: [ conflict resume ] ];
 	load
 ```
