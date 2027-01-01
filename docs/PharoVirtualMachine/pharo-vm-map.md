@@ -47,13 +47,12 @@ An overview of all the the changes brough to opensmalltalk/pharo VM:
 https://www.researchgate.net/publication/328509577_Two_Decades_of_Smalltalk_VM_Development_Live_VM_Development_through_Simulation_Tools
 
 ## set up
-http://forum.world.st/ANN-Pharo-Headless-Beta-Actually-what-is-between-Alpha-and-Beta-td5102089.html
+Pharo VM: https://github.com/pharo-project/pharo-vm. This is the virtual machine of Pharo 9 and later, which started as a fork of opensmalltalk-vm.
 
-headless VM: https://github.com/pharo-project/opensmalltalk-vm located in the headless branch.
-
-You'll find instruction on how to build it on the github page. In addition, you'll get an image with VMMaker loaded so you can study the code of the VM.
+You'll find instructions on how to build it on the github page. In addition, you'll get an image with VMMaker loaded so you can study the code of the VM.
 
 Tips on debugging the VM:
+
 * https://pharoweekly.wordpress.com/2019/08/28/pharo-headless-linux-vm-debugging/
 * https://clementbera.wordpress.com/2016/05/30/simulating-the-cog-vm/
 
@@ -67,13 +66,13 @@ Source methods written by programmers are represented in the system as instances
 Source methods are translated by the system's *compiler* into sequences of instructions. The instructions are called bytecodes.
 
 * Towards a flexible Pharo Compiler: https://hal.inria.fr/hal-00862411/document
-* https://rmod.inria.fr/archives/events/2011DIS/Slides/Opal/OpalCompiler.pdf
 * https://clementbera.wordpress.com/2013/03/22/toward-a-zero-bugs-interpreter-compiler/
 * https://clementbera.wordpress.com/2013/05/28/modular-compilation-with-opal/
 
 ### Example of live compiling
-* http://forum.world.st/Squeak-Compiler-evaluate-3-4-Pharo-equivalent-td5086475.html
-* http://forum.world.st/evaluate-with-bindings-td5071919.html
+```Smalltalk
+Smalltalk compiler evaluate: '3 + 4'. "7"
+```
 
 ## bytecode:
 The original smalltalk interpreter understands 256 bytecode instructions that fall into five categories: pushes, stores, sends, returns, and jumps. Since more than 256 instructions for the interpreter are needed, some of the bytecodes take extensions. An extension is one or two bytes following the bytecode that further specify the instruction. An extension is not an instruction on its own, it is only a part of an instruction. 
@@ -163,12 +162,14 @@ Sub-method, partial behavioral reflection with Reflectivity: Looking back on 10 
 https://programming-journal.org/2020/4/5/
 
 Debugging the VM through the simulator (video)
+
 * https://clementbera.wordpress.com/2018/03/07/sista-vm-screencast/
 
 * http://www.mirandabanda.org/cogblog/2008/11/14/mechanised-modifications-and-miscellaneous-measurements/
 
 ## multi-user transactional image
 magma object representation by Chris Muller. 
+
 * https://wiki.squeak.org/squeak/2665.
 
 # UFFI
