@@ -206,8 +206,9 @@ The message `#position:` always works at the binary level, not at the character 
 	stream upToEnd ].
 ```
 
-This will lead to an error (ZnInvalidUTF8: Illegal leading byte for utf-8 encoding) in case of 
-the file created above, because we set the position into the middle of a UTF-8 encoded character.
+In case of the file created above, we set the position into the middle of a UTF-8 encoded character.
+Until Pharo 11 this leads to an error (`ZnInvalidUTF8: Illegal leading byte for utf-8 encoding` until Pharo 10).
+Since Pharo 12 the stream goes back to the beginning of this character.
 To be safe, you need to read the file from the beginning.
 
 ```smalltalk
