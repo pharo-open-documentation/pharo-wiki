@@ -1,7 +1,7 @@
 # JSON support in Pharo
 Currently, Pharo provides two main frameworks to handle the [JSON format](https://en.wikipedia.org/wiki/JSON).
 
-This page briefly present these two frameworks and expose their differences to help users to choose the one fitting their needs.
+This page briefly presents these two frameworks and their differences to help users choose the one fitting their needs.
 
 
 ## STONJSON
@@ -51,15 +51,15 @@ STONJSON put: jsonObject onStream: writeStream
 		STONJSON put: jsonObject onStream: writeStream ]
 ```
 
-To pretty print JSON, either use `STONJSON>>#toStringPretty:` or `STONJSON>>#put:onStreamPretty:`.
+To pretty print JSON, either use `STONJSON class>>#toStringPretty:` or `STONJSON class>>#put:onStreamPretty:`.
 
 ## NeoJSON
-NeoJSON is actually maintained by Sven Van Caekenberghe on [github](https://github.com/svenvc/NeoJSON). 
-This section shows some quick examples but there is a great [documentation made by Sven](https://github.com/svenvc/docs/blob/master/neo/neo-json-paper.md) and a chapter in [Enterprise Pharo (chapter 8)](http://books.pharo.org/enterprise-pharo/).
+NeoJSON is maintained by Sven Van Caekenberghe on [github](https://github.com/svenvc/NeoJSON). 
+This section shows some quick examples but there is a great [documentation made by Sven](https://github.com/svenvc/docs/blob/master/neo/neo-json-paper.md) and a chapter in [Enterprise Pharo (chapter 8)](https://books.pharo.org/enterprise-pharo/).
 
 ### Install
 To install NeoJSON, simply execute the following code snippet in a playground:
-```
+```Smalltalk
 Metacello new
 	repository: 'github://svenvc/NeoJSON/repository';
 	baseline: 'NeoJSON';
@@ -76,7 +76,7 @@ NeoJSONReader fromString: '{ "foo" : 42.0 }' "a Dictionary('foo'->42.0 )"
 - From `Stream`:
 ```Smalltalk
 readStream := '{ "foo" : 42.0 }' readStream.
-(NeoJSONReader on: readStream) next
+(NeoJSONReader on: readStream) next "a Dictionary('foo'->42.0 )"
 ```
 
 - Read from JSON file:
@@ -145,9 +145,13 @@ Pretty:
 |Facilities to map JSON objects to Pharo objects | :x:                | :white_check_mark:   |
 |Facilities to query JSON objects                | :x:                | :white_check_mark: * |
 
-> *See [this post](http://forum.world.st/How-to-query-a-JSON-tp4948175p4948177.html) from Sven on the mailing list to know how to use this feature implemented in `NeoJSONObject`.
+> *This feature is implemented by `NeoJSONObject`. For example:
+
+```Smalltalk
+(NeoJSONObject fromString: '{ "foo" : { "bar" : 42 } }') atPath: #(foo bar) "42"
+```
 
 ## JSON Schema
-JSON Schema allows to describes the structure of JSON objects. It is similar to [XML Schema](https://en.wikipedia.org/wiki/XML_Schema_(W3C)) but for JSON.
+JSON Schema describes the structure of JSON objects. It is similar to [XML Schema](https://en.wikipedia.org/wiki/XML_Schema_(W3C)) but for JSON.
 
-A yet incomplete (but working in its scope) implementation of JSON Schema is provided by Zweidenker [on github](https://github.com/zweidenker/JSONSchema).
+A yet incomplete (but working in its scope) implementation of JSON Schema is available [on github](https://github.com/ApptiveGrid/JSONSchema).
