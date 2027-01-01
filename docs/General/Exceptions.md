@@ -22,14 +22,11 @@ Imagine you have a method `potentiallyProblematicMethod`, that sometimes sets a 
 ```Smalltalk
 potentiallyProblematicMethod
 	self doThings.
-	(myVariable = badValue) ifTrue: [ ^ Error new signal: 'Oh my god no!'].
-	^ myVariable.
+	myVariable = badValue ifTrue: [ ^ Error new signal: 'Oh my god no!' ].
+	^ myVariable
 ```
 
-If you execute this code, the following window opens:
-![Image](./Exceptions_Image_ExamplePreDebugger.png)
-
-And if you click on "Debug", a debugger opens to help you understand why your application signalled an exception.
+If you execute this code, a debugger opens to help you understand why your application signalled an exception.
 ![Image](./Exceptions_Image_ExampleDebugger.png)
 
 ### Handling exceptions
@@ -50,14 +47,18 @@ To continue the previous example, let's say that `potentiallyProblematicMethod` 
 
 ```Smalltalk
 solidMethod
-	^ [self potentiallyProblematicMethod]
+	^ [ self potentiallyProblematicMethod ]
 		on: Error
-		do: [UIManager default inform: 'There was an issue, but it`s ok'. 42.]
+		do: [
+			SpApplication new inform: 'There was an issue, but it`s ok'.
+			42 ]
 ```
 
 Now when `solidMethod` is executed, it either returns the result of `self potentiallyProblematicMethod` if no `Error` is signalled, or it displays a pop-up and returns 42 if an `Error` is signalled.
 
 ![Image](./Exceptions_Image_InformationPopUp.png)
+
+> In a Spec presenter, use the application of the presenter: `self application inform: 'There was an issue'`. In older code you may see `UIManager default inform:` or `self inform:`. The second one is deprecated since Pharo 14.
 
 When an exception is signalled, it walks the call stack (from the current method to its caller, then the caller of the caller, etc...) until it finds a handler that can handle it. If no handler is found, a debugger is opened.
 
@@ -76,15 +77,17 @@ To continue the example, we could create an `Exception` subclass named `MyVariab
 ```Smalltalk
 potentiallyProblematicMethod
 	self doThings.
-	(myVariable = badValue) ifTrue: [ ^ MyVariableHasABadValue new signal: 'Oh my god no!'].
-	^ myVariable.
+	myVariable = badValue ifTrue: [ ^ MyVariableHasABadValue new signal: 'Oh my god no!' ].
+	^ myVariable
 ```
 
 ```Smalltalk
 solidMethod
-	^ [self potentiallyProblematicMethod]
+	^ [ self potentiallyProblematicMethod ]
 		on: MyVariableHasABadValue
-		do: [UIManager default inform: 'There was an issue, but it`s ok'. 42.]
+		do: [
+			SpApplication new inform: 'There was an issue, but it`s ok'.
+			42 ]
 ```
 
 ### Ensure
@@ -93,13 +96,14 @@ solidMethod
 
 The `ensure:` message can be sent to a block to make sure that, even if the block fails (e.g., signals an exception) the argument block will still be executed.  
 
-This is useful to guarantee that `ensuredBlock` will be executed no matter what, for example to close files or clean up in case `aBlock` signals an exception, before the exception is transmitted.
+This is useful to guarantee that `ensuredBlock` will be executed no matter what, for example to close files or clean up in case `aBlock` signals an exception.
+If a handler catches the exception, the handler block is evaluated first, and `ensuredBlock` is evaluated when the handler is done.
 
 ### IfCurtailed
 **Syntax:**  
 `aBlock ifCurtailed: curtailBlock`
 
-The `ifCurtailed:` message is similar to `ensure:`, but its argument block is evaluated **only** if the receiver block signals an exception.  
+The `ifCurtailed:` message is similar to `ensure:`, but its argument block is evaluated **only** if the receiver block does not finish normally, for example because it signals an exception that a handler catches, or because it contains a `^` that leaves the method.  
 
 ## Advanced Uses
 After catching an exception in a handler, there are a number of advanced things you can do with the exception.
@@ -135,6 +139,7 @@ or: `protectedBlock on: anExceptionClass do: [:ex | ex resume: aValue ]`
 **Synopsis:**  
 Resume the execution of the protected block just after the call to #signal. The call to #signal is worth `nil` (if using `#resume`) or `aValue` (if using `#resume: aValue`).
 
+> Not all exceptions can be resumed. An `Error` is not resumable by default, and resuming it signals an `IllegalResumeAttempt`. A `Warning` or a `Notification` is resumable. To make your own subclass of `Error` resumable, override `#isResumable` to return `true`.
 
 Here is a picture of the context stack (a.k.a. call stack) explaining this operation.
 ![Image](Exceptions_Image_WhatCanYouDoWithAnExceptionYouCaught_fragment3_resume.png)
